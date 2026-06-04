@@ -8,3 +8,7 @@ __pycache__/
 # OS clutter
 Thumbs.db
 desktop.ini
+
+# Editor config
+.vscode/
+.idea/
