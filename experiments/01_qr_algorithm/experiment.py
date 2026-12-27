@@ -1,5 +1,6 @@
 import contextlib
 import io
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -7,7 +8,14 @@ import pandas as pd
 import tabulate  # noqa: F401  (dependency of pandas to_markdown())
 from scipy.stats import rankdata
 
-from qr import eigvals, randiagonalizable, run_tests, versions
+from numerics.linalg import (
+    QR_VERSIONS,
+    qr_eigvals,
+    randiagonalizable,
+    run_tests,
+)
+
+RESULTS = Path(__file__).parent / "results"
 
 # Experiment variables
 seed = 0
@@ -48,18 +56,18 @@ def main() -> None:
     with contextlib.redirect_stdout(captured):
         run_tests(sample, tolerance)
     n_passed = captured.getvalue().count("PASSED")
-    n_cases = n_samples * len(versions)
+    n_cases = n_samples * len(QR_VERSIONS)
     print(f"Agreement with np.linalg.eig: {n_passed} of {n_cases} cases\n")
 
     # ---------- Result Organization / Setup for writeup ----------
 
     # Building Count Array
-    counts = np.zeros((n_samples, len(versions)), dtype=np.float64)
+    counts = np.zeros((n_samples, len(QR_VERSIONS)), dtype=np.float64)
     for i, matrix in enumerate(sample):
-        for j, version in enumerate(versions):
+        for j, version in enumerate(QR_VERSIONS):
             try:
                 counts[i, j] = (
-                    len(eigvals(matrix, tolerance, maxiter, version)[1]) - 1
+                    len(qr_eigvals(matrix, tolerance, maxiter, version)[1]) - 1
                 )
             except np.linalg.LinAlgError:
                 counts[i, j] = np.inf  # run didn't converge in iter limit
@@ -95,7 +103,7 @@ def main() -> None:
             f"Number of matrices that didn't converge in {maxiter} steps",
             f"Step count for representative matrix (index {rep_idx})",
         ],
-        columns=[display_names[version] for version in versions],
+        columns=[display_names[version] for version in QR_VERSIONS],
     )
     print(df)
     print(df.to_markdown())
@@ -108,8 +116,8 @@ def main() -> None:
     fig, ax = plt.subplots(1, 1, figsize=(10, 4))
     eval_data = {}
 
-    for version in versions:
-        eigs, dists = eigvals(
+    for version in QR_VERSIONS:
+        eigs, dists = qr_eigvals(
             rep_mat, tolerance=tolerance, maxiter=maxiter, version=version
         )
 
@@ -197,7 +205,7 @@ def main() -> None:
     ax.legend()
     ax.grid(True, which="both", alpha=0.5)
     fig.tight_layout()
-    fig.savefig("conv_plot.png", dpi=200)
+    fig.savefig(RESULTS / "conv_plot.png", dpi=200)
 
     # ---------- Important Numbers for Evaluation ----------
 
