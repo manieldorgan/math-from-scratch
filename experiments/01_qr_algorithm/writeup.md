@@ -112,7 +112,7 @@ Shifting with deflation is both faster and far more consistent, with a range of 
 
 **Convergence curves.**
 
-![Convergence curves of the representative matrix for each version](conv_plot.png)
+![Convergence curves of the representative matrix for each version](results/conv_plot.png)
 
 **Figure 1.** $\lVert L\rVert$ against step count for the representative matrix, on a logarithmic vertical axis. The solid curves are the three versions, each ending at a marker labelled with its final step. The two dashed lines have the slopes predicted from the eigenvalues. Each is drawn a factor of 3 above its measured curve for visibility, so only its slope is meaningful. The dotted line is the per-entry tolerance $\varepsilon=10^{-8}$.
 

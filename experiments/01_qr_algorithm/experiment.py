@@ -1,5 +1,3 @@
-import contextlib
-import io
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -12,7 +10,6 @@ from numerics.linalg import (
     QR_VERSIONS,
     qr_eigvals,
     randiagonalizable,
-    run_tests,
 )
 
 RESULTS = Path(__file__).parent / "results"
@@ -42,6 +39,23 @@ def measured_rate(dists: np.ndarray, start: int, stop: int) -> float:
     return (dists[stop] / dists[start]) ** (1 / (stop - start))
 
 
+def agrees_with_numpy(A: np.ndarray, version: str) -> bool:
+    """Return True if qr_eigvals matches np.linalg.eig on A.
+
+    The tolerance is m * cond(V) * tolerance, where A is m x m and V is
+    NumPy's eigenvector matrix, since eigenvalue sensitivity grows with the
+    conditioning of the eigenvectors. A run that doesn't converge counts as
+    a disagreement.
+    """
+    expected, V = np.linalg.eig(A)
+    atol = A.shape[0] * np.linalg.cond(V) * tolerance
+    try:
+        eigs, _ = qr_eigvals(A, tolerance, maxiter, version)
+    except np.linalg.LinAlgError:
+        return False
+    return np.allclose(np.sort(eigs), np.sort(expected), rtol=0, atol=atol)
+
+
 def main() -> None:
     rng = np.random.default_rng(seed)
     sample = [
@@ -50,14 +64,13 @@ def main() -> None:
 
     # ---------- Correctness check against NumPy ----------
 
-    # run_tests prints one block per case, so capture its output and
-    # report a single summary line instead.
-    captured = io.StringIO()
-    with contextlib.redirect_stdout(captured):
-        run_tests(sample, tolerance)
-    n_passed = captured.getvalue().count("PASSED")
+    n_agree = sum(
+        agrees_with_numpy(matrix, version)
+        for matrix in sample
+        for version in QR_VERSIONS
+    )
     n_cases = n_samples * len(QR_VERSIONS)
-    print(f"Agreement with np.linalg.eig: {n_passed} of {n_cases} cases\n")
+    print(f"Agreement with np.linalg.eig: {n_agree} of {n_cases} cases\n")
 
     # ---------- Result Organization / Setup for writeup ----------
 

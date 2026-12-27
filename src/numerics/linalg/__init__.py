@@ -4,5 +4,10 @@ from .eigenvalues import (
     QR_VERSIONS,
     qr_eigvals,
     randiagonalizable,
-    run_tests,
 )
+
+__all__ = [
+    "QR_VERSIONS",
+    "qr_eigvals",
+    "randiagonalizable",
+]
