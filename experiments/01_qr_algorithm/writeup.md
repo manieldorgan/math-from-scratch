@@ -130,7 +130,7 @@ The shifted and deflating curves are identical through step 6 and first differ a
 - The shifted versions always use the bottom-right entry of the current matrix as the shift. More robust choices, such as the Wilkinson shift, are not implemented.
 - The implementation is not optimized. There is no reduction to Hessenberg form and no implicit shifting, so each step costs a full QR factorization. We compare the versions in steps, not running time, and `np.linalg.eig` is far faster in practice.
 - The convergence rates are quoted from \[4, 5\], not proved here.
-- We tested one matrix size ($4\times 4$) and one eigenvalue distribution (uniform on $[1,10)$).
+- We tested one matrix size ($4\times 4$) and one eigenvalue distribution (uniform on [1, 10)).
 
 ## References
 \[1\] Wikipedia contributors, _QR algorithm_, Wikipedia, [https://en.wikipedia.org/wiki/QR_algorithm](https://en.wikipedia.org/wiki/QR_algorithm) (accessed October 14, 2026).
