@@ -1,0 +1,68 @@
+# math-from-scratch
+
+Numerical methods implemented from scratch in Python, for learning and for reuse in my research. Each finished method has tests, an experiment, and a write-up that covers the math, the experiment, and the results.
+
+"From scratch" means that I write the method being studied myself. Supporting steps may use NumPy or SciPy, and each write-up says which library routines it relies on.
+
+## Experiments
+
+| | Experiment | Finding |
+|:--|:--|:--|
+| 01 | [QR algorithm](experiments/01_qr_algorithm/writeup.md) | On 51 random 4 × 4 matrices, shifting and deflation cut the median number of steps to find all eigenvalues from 175 to 10. For the two versions that converge linearly, the measured rates match theory (0.9154 against 0.9155 unshifted, and 0.7078 against 0.7078 shifted). |
+
+## Install
+
+```bash
+git clone https://github.com/manieldorgan/math-from-scratch.git
+cd math-from-scratch
+conda env create -f environment.yml
+conda activate numerics
+pip install -e .
+pytest
+```
+
+The package is imported as `numerics`. Tests reported as `xfailed` mark known limitations, which the write-ups describe.
+
+## Quick example
+
+```python
+import numpy as np
+from numerics.linalg import qr_eigvals
+
+A = np.array([[4.0, 1.0], [2.0, 3.0]])
+eigs, distances = qr_eigvals(A, version="shifted_deflation")
+
+print(np.sort(eigs))       # approximately [2, 5]
+print(len(distances) - 1)  # number of QR steps taken
+```
+
+## Reproducing an experiment
+
+Every experiment runs the same way, from the root of the repo:
+
+```bash
+python experiments/01_qr_algorithm/experiment.py
+```
+
+The script prints the numbers used in the write-up and saves its figures to the experiment's `results/` folder. Random seeds are fixed in the script, and `environment.yml` pins the package versions.
+
+## Layout
+
+```
+src/numerics/        # the package
+    linalg/
+        eigenvalues.py
+tests/               # one test file per module
+experiments/
+    NN_name/
+        experiment.py
+        writeup.md
+        results/     # figures
+```
+
+## Planned
+
+- Gram–Schmidt orthogonalization
+- Least squares
+- Verlet integration
+- Finite differences, and the step size that minimizes their error
