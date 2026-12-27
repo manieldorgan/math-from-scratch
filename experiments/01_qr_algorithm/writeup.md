@@ -8,46 +8,43 @@
 ## 1. Summary
 Here we present the *QR algorithm* for approximating the eigenvalues of a matrix with real entries, and improve its rate of convergence by adding *shifting* and *deflation*. Our scope is restricted to real square matrices with real eigenvalues.
 
-Our test sample consisted of 51 $4\times 4$ matrices of the form $PDP^{-1}$, where $D$ is diagonal with eigenvalues sampled uniformly from $[1,10)\subseteq\mathbb{R}$ and $P$ has standard normal entries, resampled until its condition number is less than $1000$. The median number of steps to converge fell from $175$ (unshifted) to $71$ (shifted) and then to $10$ (shifted with deflation). The measured linear rates of convergence also match those predicted by theory: $0.9154$ measured against $0.9155$ predicted for the unshifted version, and $0.7078$ against $0.7078$ for the shifted version.
+Our test sample consisted of 51 $4\times 4$ matrices of the form $PDP^{-1}$, where $D$ is diagonal with eigenvalues sampled uniformly from $[1,10)\subseteq ℝ$ and $P$ has standard normal entries, resampled until its condition number is less than $1000$. The median number of steps to converge fell from $175$ (unshifted) to $71$ (shifted) and then to $10$ (shifted with deflation). The measured linear rates of convergence also match those predicted by theory: $0.9154$ measured against $0.9155$ predicted for the unshifted version, and $0.7078$ against $0.7078$ for the shifted version.
 
 ## 2. Background
-For any $`A\in M_{n\times n}(\mathbb{R})`$ there exists a *QR factorization* $A=QR$, where $Q$ is an orthogonal matrix and $R$ is an upper-triangular matrix \[2, Theorem 7.1\]. The QR algorithm \[1; 2, Lectures 28–29\] uses QR factorizations to repeatedly form a new matrix that has the same eigenvalues as the original but is closer to being upper triangular. The eigenvalues of an upper-triangular matrix are its diagonal entries, so once the below-diagonal entries of the current matrix are all smaller than some tolerance in absolute value, we can read off approximate eigenvalues of the original matrix. We deal with three versions of the algorithm: *unshifted*, *shifted*, and *shifted with deflation*.
+For any $`A\in M_{n\times n}(ℝ)`$ there exists a *QR factorization* $A=QR$, where $Q$ is an orthogonal matrix and $R$ is an upper-triangular matrix \[2, Theorem 7.1\]. The QR algorithm \[1; 2, Lectures 28–29\] uses QR factorizations to repeatedly form a new matrix that has the same eigenvalues as the original but is closer to being upper triangular. The eigenvalues of an upper-triangular matrix are its diagonal entries, so once the below-diagonal entries of the current matrix are all smaller than some tolerance in absolute value, we can read off approximate eigenvalues of the original matrix. We deal with three versions of the algorithm: *unshifted*, *shifted*, and *shifted with deflation*.
 
 > **Algorithm 1.** Shifted QR with Deflation
 >
-> **Input:** $`A\in M_{n\times n}(\mathbb{R})`$, a tolerance $`\varepsilon\in\mathbb{R}_{>0}`$<br>
+> **Input:** $`A\in M_{n\times n}(ℝ)`$, a tolerance $`\varepsilon\in ℝ_{\gt 0}`$<br>
 > **Output:** a list $\Lambda$ of approximate eigenvalues of $A$
 >
-> ```math
-> \begin{array}{rl}
-> 1 & \Lambda \leftarrow [\,] \\
-> 2 & m\leftarrow n \\
-> 3 & \textbf{while } m>1 \textbf{ do} \\
-> 4 & \quad\quad \textbf{while } \text{max}_{j<m}(|A_{mj}|) > \varepsilon \textbf{ do} \\
-> 5 & \quad\quad\quad\quad \mu\leftarrow A_{mm} \\
-> 6 & \quad\quad\quad\quad \text{compute a QR factorization } A-\mu I=QR \\
-> 7 & \quad\quad\quad\quad A\leftarrow RQ+\mu I \\
-> 8 & \quad\quad \textbf{append } A_{mm} \textbf{ to } \Lambda \\
-> 9 & \quad\quad m\leftarrow m-1 \\
-> 10 & \quad\quad A\leftarrow A_{1:m,\,1:m} \\
-> 11 & \textbf{append } A_{mm} \textbf{ to } \Lambda \\
-> 12 & \textbf{return } \Lambda
-> \end{array}
+> ```text
+>  1  Λ ← [ ]
+>  2  m ← n
+>  3  while m > 1 do
+>  4      while max_{j<m} |A_mj| > ε do
+>  5          μ ← A_mm
+>  6          compute a QR factorization A − μI = QR
+>  7          A ← RQ + μI
+>  8      append A_mm to Λ
+>  9      m ← m − 1
+> 10      A ← A_{1:m, 1:m}
+> 11  append A_mm to Λ
+> 12  return Λ
 > ```
 
-The other two versions are simplifications of this one. Define $`L\in M_{n\times n}(\mathbb{R})`$, the below-diagonal part of $A$, by
+The other two versions are simplifications of this one. Define $`L\in M_{n\times n}(ℝ)`$, the below-diagonal part of $A$, by
 
 ```math
-L_{ij}=\begin{cases} A_{ij} & \text{if } i>j \\
-0 & \text{if } i \leq j \end{cases}
+L_{ij}=\begin{cases} A_{ij} & \text{if } i \gt j \\ 0 & \text{if } i \leq j \end{cases}
 ```
 
-so that $\lVert L\rVert$ measures how far $A$ is from an upper-triangular matrix, where $\lVert\cdot\rVert$ is the Frobenius norm \[2, Lecture 3\]. Running only the inner loop, with its condition replaced by $`\text{max}_{i,j}|L_{ij}|>\varepsilon`$ and taking $\Lambda\leftarrow\text{diag}(A)$ at the end gives the shifted version. From there, replacing $`\mu\leftarrow A_{mm}`$ with $\mu\leftarrow 0$ gives the unshifted version. To prevent an infinite loop, we count the total number of inner-loop steps and raise an error if a matrix has not converged within a step limit ($10,000$ in our code). Our code computes each QR factorization with NumPy's `np.linalg.qr`. The eigenvalue iteration is implemented from scratch, but the factorization is not.
+so that $\lVert L\rVert$ measures how far $A$ is from an upper-triangular matrix, where $\lVert\cdot\rVert$ is the Frobenius norm \[2, Lecture 3\]. Running only the inner loop, with its condition replaced by $`\text{max}_{i,j}|L_{ij}| \gt \varepsilon`$ and taking $\Lambda\leftarrow\text{diag}(A)$ at the end gives the shifted version. From there, replacing $`\mu\leftarrow A_{mm}`$ with $\mu\leftarrow 0$ gives the unshifted version. To prevent an infinite loop, we count the total number of inner-loop steps and raise an error if a matrix has not converged within a step limit ($10,000$ in our code). Our code computes each QR factorization with NumPy's `np.linalg.qr`. The eigenvalue iteration is implemented from scratch, but the factorization is not.
 
 ## 3. Correctness and convergence
 It is not immediately clear why the algorithm returns the eigenvalues of the original matrix. Lemma 1 shows that each step of the inner loop preserves the eigenvalues, and Lemma 2 shows that deflation does not lose any.
 
-> **Lemma 1.** Let $`A\in M_{n\times n}(\mathbb{R})`$, $\mu\in\mathbb{R}$, and $A-\mu I=QR$ be a QR factorization. Then
+> **Lemma 1.** Let $`A\in M_{n\times n}(ℝ)`$, $\mu\in ℝ$, and $A-\mu I=QR$ be a QR factorization. Then
 > 1. $A-\mu I\sim RQ$, and
 > 2. $A\sim RQ+\mu I$.
 >
@@ -63,13 +60,13 @@ since scalar multiples of the identity commute with matrices of the same size, s
 
 Taking $\mu=0$ in lemma $1$ shows the unshifted step is valid, and taking $`\mu=A_{nn}`$ shows that the shifted step is valid.
 
-> **Lemma 2.** Let $m\geq 2$ and let $`B\in M_{m\times m}(\mathbb{R})`$ satisfy $`B_{mj}=0`$ for all $`j<m`$. Then $B$ is block upper triangular,
+> **Lemma 2.** Let $m\geq 2$ and let $`B\in M_{m\times m}(ℝ)`$ satisfy $`B_{mj}=0`$ for all $`j \lt m`$. Then $B$ is block upper triangular,
 >
 > ```math
 > B=\begin{pmatrix} B' & v \\ 0 & B_{mm} \end{pmatrix}
 > ```
 >
-> where $`B'=B_{1:m-1,\,1:m-1}`$, $v\in\mathbb{R}^{m-1}$ is the last column of $B$ above the diagonal, and $0$ is a row of $m-1$ zeros. Moreover,
+> where $`B'=B_{1:m-1,\,1:m-1}`$, $v\in ℝ^{m-1}$ is the last column of $B$ above the diagonal, and $0$ is a row of $m-1$ zeros. Moreover,
 >
 > ```math
 > \det(B-\lambda I)=(B_{mm}-\lambda)\det(B'-\lambda I).
@@ -89,12 +86,12 @@ Suppose that the inner loop ends with the last row exactly zero left of the diag
 
 In practice the inner loop stops when the entries left of the diagonal in the last row are at most $\varepsilon$ in absolute value, not exactly zero, and deflation discards them. The output is therefore the exact set of eigenvalues of a matrix that differs from one orthogonally similar to $A$ by entries of size at most $\varepsilon$. How far this moves the eigenvalues depends on how well conditioned the eigenvectors of $A$ are: by the Bauer–Fike theorem \[7\], each eigenvalue moves by at most the condition number of the eigenvector matrix times the norm of the perturbation. This is why our tests use a tolerance proportional to that condition number.
 
-**Convergence.** We quote the convergence rates and do not prove them. Order the eigenvalues so that $`|\lambda_1|>|\lambda_2|>\dots>|\lambda_n|`$. If the eigenvalues have distinct absolute values, then under typical conditions on the eigenvector matrix, the unshifted iterates converge to upper-triangular form \[6, Theorem 1\]; proofs for general matrices are given in \[4\]. The entry in row $i$, column $j$ with $`i>j`$ shrinks by a factor of about $`|\lambda_i/\lambda_j|`$ per step \[5, §11.3\], so convergence is linear and the slowest entry is governed by the largest ratio of consecutive eigenvalues, $`\max_j|\lambda_{j+1}/\lambda_j|`$. (The statement in \[5\] is for the QL variant, which is the mirror image of QR; \[2, Lecture 28\] gives the same rate for symmetric matrices.)
+**Convergence.** We quote the convergence rates and do not prove them. Order the eigenvalues so that $`|\lambda_1| \gt |\lambda_2| \gt \dots \gt |\lambda_n|`$. If the eigenvalues have distinct absolute values, then under typical conditions on the eigenvector matrix, the unshifted iterates converge to upper-triangular form \[6, Theorem 1\]; proofs for general matrices are given in \[4\]. The entry in row $i$, column $j$ with $`i \gt j`$ shrinks by a factor of about $`|\lambda_i/\lambda_j|`$ per step \[5, §11.3\], so convergence is linear and the slowest entry is governed by the largest ratio of consecutive eigenvalues, $`\max_j|\lambda_{j+1}/\lambda_j|`$. (The statement in \[5\] is for the QL variant, which is the mirror image of QR; \[2, Lecture 28\] gives the same rate for symmetric matrices.)
 
 With a fixed shift $\mu$, a shifted step on $A$ is an unshifted step on $A-\mu I$: if $A-\mu I=QR$, then the new matrix minus $\mu I$ is $RQ$. The eigenvalues of $A-\mu I$ are $`\lambda_i-\mu`$, so the ratios become $`|\lambda_i-\mu|/|\lambda_j-\mu|`$, with the eigenvalues now ordered by $`|\lambda-\mu|`$ \[5, §11.3\]. A shift close to an eigenvalue makes every ratio involving that eigenvalue close to zero, which is why the last row converges quickly under the shift $`\mu=A_{mm}`$, typically quadratically \[6\].
 
 ## 4. Evaluation
-**Setup.** We generated 51 test matrices of size $4\times 4$ with NumPy's `default_rng` seeded with 0. Each has the form $PDP^{-1}$, where $D$ is diagonal with eigenvalues drawn uniformly from $[1,10)$ and $P$ has standard normal entries, resampled until $`\mathrm{cond}(P)<1000`$. Every version was run with $\varepsilon=10^{-8}$ and a limit of 10,000 steps. On every matrix, all three versions agree with `np.linalg.eig` \[3\] to within the test tolerance $n\cdot\mathrm{cond}(V)\cdot\varepsilon$, where $V$ is NumPy's eigenvector matrix.
+**Setup.** We generated 51 test matrices of size $4\times 4$ with NumPy's `default_rng` seeded with 0. Each has the form $PDP^{-1}$, where $D$ is diagonal with eigenvalues drawn uniformly from $[1,10)$ and $P$ has standard normal entries, resampled until $`\mathrm{cond}(P) \lt 1000`$. Every version was run with $\varepsilon=10^{-8}$ and a limit of 10,000 steps. On every matrix, all three versions agree with `np.linalg.eig` \[3\] to within the test tolerance $n\cdot\mathrm{cond}(V)\cdot\varepsilon$, where $V$ is NumPy's eigenvector matrix.
 
 To record how close a run is to converging, we track $\lVert L\rVert$, the distance from $A$ to an upper-triangular matrix, after every step. In every version the eigenvalues have converged once $\lVert L\rVert$ is approximately zero. For the deflating version, $\lVert L\rVert$ includes the entries of rows already removed by deflation, so its curve is comparable with the other two.
 
