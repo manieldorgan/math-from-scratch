@@ -1,14 +1,6 @@
-# Virtual environment
-.venv/
-
-# Python cache
 __pycache__/
 *.pyc
-
-# OS clutter
-Thumbs.db
-desktop.ini
-
-# Editor config
 .vscode/
-.idea/
+*.egg-info/
+.pytest_cache/
+.DS_Store
