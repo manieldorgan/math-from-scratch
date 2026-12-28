@@ -134,7 +134,7 @@ In practical terms, the forward difference gives about 8 correct digits at $n=1$
 ## 5. Limitations
 - The step size is absolute and is the same for every coordinate. The default step is too small when $|x|$ is large: at $x=10^{10}$ it spans only 3 float64 spacings, and the default central derivative of $x^2$ is wrong in the third digit. A test marked `xfail` records this. A step too small to change $x$ at all raises an error.
 - We tested one function, a sum of exponentials, and one distribution of points. The dimension effect comes from $|f|$ growing faster than $\lVert\nabla f\rVert$. A function whose size does not grow with $n$ would not show it, and we did not test one.
-- The rounding model's constant is assumed and not derived, and it overestimates the measured error by a factor of about 1.5 to 3.5.
+- The rounding model's constant is assumed and not derived, and it overestimates the measured error by a factor of about 1.5 to 2.5.
 - The best step size is located on a grid whose neighboring values differ by a factor of about $1.47$, so its values and fitted exponents are coarse. For example, $n=4$ and $n=8$ share the same best step size.
 - Sizes $n\geq 64$ use only 5 points, and we give no uncertainty estimate for the fitted exponents.
 - The second-derivative aside covers one variable only. The Laplacian and Hessian were not tested across dimension. 

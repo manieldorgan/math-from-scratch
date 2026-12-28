@@ -38,4 +38,4 @@ Slope of error against h for n = 32, h in [0.001, 0.1]: 2.000 measured, 2 predic
 ----- Aside: second derivative in one variable -----
 First derivative (central): smallest error 8.21e-12 at h = 4.64e-06
 Second derivative: smallest error 4.66e-09 at h = 2.15e-04
-Second derivative, rough model: smallest error 1.72e-08 at h = 3.21e-04
+Second derivative, rough model: smallest error 1.22e-08 at h = 2.70e-04
