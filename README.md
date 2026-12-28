@@ -13,6 +13,7 @@ Numerical methods implemented from scratch in Python, for learning and for reuse
 | 03 | [Quadrature](experiments/03_quadrature/writeup.md) | On exp(x), the measured orders of six rules match theory (1, 2, and 4), and with 256 slices Simpson's error (2.2e-12) is about a million times smaller than the trapezoid rule's (2.2e-6). On sqrt(x), both fall to order 1.5 and Simpson is only 2.5 times better. On a smooth periodic integrand the trapezoid rule wins: with 8 slices its error is 1.3e-6, against 1.1e-2 for Simpson. |
 | 04 | [ODE solvers](experiments/04_ode_solvers/writeup.md) | On the heat equation on a 50-node path graph, the explicit methods are unstable until the step size times the largest eigenvalue falls below 2.000 (forward Euler, Heun) or 2.785 (Runge–Kutta 4), as predicted, so they need 256 steps to reach t = 100. Backward Euler reaches an error of 1.4e-3 with 16 steps, and Crank–Nicolson reaches 9.4e-6 with 32. Measured errors match the errors predicted from each method's per-step factor to six digits. |
 | 05 | [Label propagation](experiments/05_label_propagation/writeup.md) | On a two-moons graph with 400 nodes, classic label propagation is forward Euler with step size 1 and needs 9,456 steps to come within 1e-6 of its steady state. Backward Euler needs 8 steps at step size 4096, and Crank–Nicolson is best near step size 64 (219 steps) and worse beyond it. Measured convergence rates match the rates predicted from the graph's eigenvalues to six digits, except for Crank–Nicolson at large steps. |
+| 06 | [Gram–Schmidt](experiments/06_gram_schmidt/writeup.md) | On 100 × 50 matrices with condition number κ, classical Gram–Schmidt loses orthogonality like κ² (fitted slope 2.14) and fails completely by κ = 1e8. The modified version loses it like κ (slope 0.97), and classical applied twice stays at 1e-15 for every κ up to 1e15, matching NumPy's Householder QR. |
 
 ## Install
 
@@ -62,6 +63,7 @@ src/numerics/        # the package
         quadrature.py
     linalg/
         eigenvalues.py
+        gram_schmidt.py
         linear_systems.py
 tests/               # one test file per module
 experiments/

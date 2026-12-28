@@ -1,5 +1,12 @@
-from . import eigenvalues, linear_systems
+from . import eigenvalues as _eigenvalues
+from . import gram_schmidt as _gram_schmidt
+from . import linear_systems as _linear_systems
 from .eigenvalues import *  # noqa: F403
+from .gram_schmidt import *  # noqa: F403
 from .linear_systems import *  # noqa: F403
 
-__all__ = [*eigenvalues.__all__, *linear_systems.__all__]
+__all__ = [
+    *_eigenvalues.__all__,
+    *_gram_schmidt.__all__,
+    *_linear_systems.__all__,
+]
