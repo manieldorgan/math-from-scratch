@@ -56,7 +56,7 @@ So the forward difference converges at rate $O(h)$ and the central difference at
 **The best step size.** Shrinking $h$ reduces truncation error and increases rounding error, so there is a best step size \[1, §5.7\]. Write the relative truncation error of the whole gradient as $ch^p$, with $p=1$ for forward and $p=2$ for central, and the relative rounding error as $\rho/h$, where
 
 ```math
-\rho=\frac{\varepsilon\sqrt{n}\,|f(x)|}{\lVert\nabla f(x)\rVert}.
+\rho=\frac{\varepsilon\sqrt{n}|f(x)|}{\lVert\nabla f(x)\rVert}.
 ```
 
 Treating the two errors as uncorrelated, the model for the relative error $E$ is
