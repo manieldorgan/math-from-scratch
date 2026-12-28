@@ -17,14 +17,14 @@ Let $`f:ℝ^n\to ℝ`$, let $`e_i`$ be the $i$-th standard basis vector, and let
 
 called *forward*, *backward*, and *central* \[1, §5.7; 2, Chapter 1\]. Everything else in the module is assembled from these:
 
-- The gradient applies a quotient to every coordinate. The one-sided methods call $f$ $n+1$ times, and the central method calls it $2n$ times.
+- The gradient applies a quotient to every coordinate. The one-sided methods evaluate $f$ at $n+1$ points, and the central method at $2n$ points. All of the points are passed to $f$ in a single call.
 - The directional derivative along $v$ replaces $`e_i`$ with $v$, so it costs two function values in any dimension.
 - For a vector field $`F:ℝ^n\to ℝ^m`$, column $j$ of the Jacobian is the quotient of $F$ along $`e_j`$. The divergence is the sum of the diagonal entries when $m=n$, and the curl is built from the off-diagonal entries when $m=n=3$.
 - The Laplacian sums the central second difference $`(f(x+he_i)-2f(x)+f(x-he_i))/h^2`$ over $i$. The Hessian uses the same formula on its diagonal and a four-point formula for mixed partial derivatives.
 
 The first differences divide by the step that was actually taken in float64, for example `(x[i] + h) - x[i]`, which removes the rounding error of the step itself \[1, §5.7\].
 
-All of the difference formulas are implemented from scratch, and NumPy is used only for array storage. The tests compare against SciPy's `approx_fprime` \[4\]. The experiment uses `np.exp` and `np.sum` for the test function, `np.linalg.norm` for errors, and `np.polyfit` for slopes.
+All of the difference formulas are implemented from scratch, with NumPy used for array arithmetic. A function passed to the module must accept a batch of points and return one value per point.
 
 ## 3. Correctness and convergence
 **Truncation error.** The error of a difference quotient in exact arithmetic is called its *truncation error*.

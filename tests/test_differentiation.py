@@ -27,13 +27,21 @@ SECOND_TOL = 1e-5
 POINT = [0.5, -1.2, 0.8]
 
 
+# These functions accept one point of shape (3,) or a batch of shape (m, 3)
 def scalar_field(x):
-    return x[0] ** 2 * x[1] + x[1] * np.sin(x[2])
+    x = np.asarray(x)
+    return x[..., 0] ** 2 * x[..., 1] + x[..., 1] * np.sin(x[..., 2])
 
 
 def scalar_field_gradient(x):
-    return np.array(
-        [2 * x[0] * x[1], x[0] ** 2 + np.sin(x[2]), x[1] * np.cos(x[2])]
+    x = np.asarray(x)
+    return np.stack(
+        [
+            2 * x[..., 0] * x[..., 1],
+            x[..., 0] ** 2 + np.sin(x[..., 2]),
+            x[..., 1] * np.cos(x[..., 2]),
+        ],
+        axis=-1,
     )
 
 
@@ -48,8 +56,14 @@ def scalar_field_hessian(x):
 
 
 def vector_field(x):
-    return np.array(
-        [x[0] ** 2 * x[1], x[1] * x[2], np.sin(x[0]) + x[1] * x[2] ** 2]
+    x = np.asarray(x)
+    return np.stack(
+        [
+            x[..., 0] ** 2 * x[..., 1],
+            x[..., 1] * x[..., 2],
+            np.sin(x[..., 0]) + x[..., 1] * x[..., 2] ** 2,
+        ],
+        axis=-1,
     )
 
 
@@ -95,7 +109,7 @@ def test_second_derivative_known_values(f, x, expected):
 
 
 def test_hessian_known_value():
-    result = hessian(lambda x: x[0] * x[1], [1.0, 2.0], h=0.5)
+    result = hessian(lambda x: x[..., 0] * x[..., 1], [1.0, 2.0], h=0.5)
     assert result == pytest.approx(np.array([[0.0, 1.0], [1.0, 0.0]]))
 
 
@@ -110,6 +124,20 @@ def test_derivative_matches_exact(method):
 def test_second_derivative_matches_exact():
     result = second_derivative(np.sin, 0.7)
     assert result == pytest.approx(-np.sin(0.7), rel=SECOND_TOL)
+
+
+def test_derivative_at_many_points(method):
+    x = np.array([[0.1, 0.7], [1.3, 2.0]])
+    result = derivative(np.sin, x, method=method)
+    assert result.shape == (2, 2)
+    assert result == pytest.approx(np.cos(x), rel=FIRST_TOL[method])
+
+
+def test_second_derivative_at_many_points():
+    x = np.array([[0.1, 0.7], [1.3, 2.0]])
+    result = second_derivative(np.sin, x)
+    assert result.shape == (2, 2)
+    assert result == pytest.approx(-np.sin(x), rel=SECOND_TOL)
 
 
 def test_partial_derivative_matches_exact(method):
@@ -147,7 +175,10 @@ def test_jacobian_matches_exact(method):
 
 
 def test_jacobian_not_square():
-    result = jacobian(lambda x: np.array([x[0] * x[1], x[2]]), POINT)
+    def field(x):
+        return np.stack([x[..., 0] * x[..., 1], x[..., 2]], axis=-1)
+
+    result = jacobian(field, POINT)
     expected = np.array([[POINT[1], POINT[0], 0.0], [0.0, 0.0, 1.0]])
     assert result.shape == (2, 3)
     assert result == pytest.approx(expected, rel=1e-8, abs=1e-8)
@@ -207,8 +238,15 @@ def test_gradient_of_linear_function(method):
     tol = FIRST_TOL[method]
     rng = np.random.default_rng(0)
     a, x = rng.standard_normal(5), rng.standard_normal(5)
-    result = gradient(lambda point: np.dot(a, point), x, method=method)
+    result = gradient(lambda points: points @ a, x, method=method)
     assert result == pytest.approx(a, rel=tol, abs=tol)
+
+
+def test_partial_derivative_is_gradient_entry(method):
+    grad = gradient(scalar_field, POINT, method=method)
+    for i in range(3):
+        partial = partial_derivative(scalar_field, POINT, i, method=method)
+        assert partial == pytest.approx(grad[i], rel=1e-12, abs=1e-12)
 
 
 def test_directional_derivative_along_axis(method):
@@ -250,6 +288,11 @@ def test_default_method_is_central():
     assert derivative(np.sin, 0.7) == derivative(np.sin, 0.7, method="central")
 
 
+def test_scalar_input_gives_float():
+    assert isinstance(derivative(np.sin, 0.7), float)
+    assert isinstance(second_derivative(np.sin, 0.7), float)
+
+
 def test_list_and_array_agree():
     from_list = gradient(scalar_field, POINT)
     from_array = gradient(scalar_field, np.array(POINT))
@@ -259,6 +302,8 @@ def test_list_and_array_agree():
 def test_input_not_modified():
     x, v = np.array(POINT), np.array([1.0, -2.0, 0.5])
     x_original, v_original = x.copy(), v.copy()
+    derivative(np.sin, x)
+    second_derivative(np.sin, x)
     partial_derivative(scalar_field, x, 0)
     directional_derivative(scalar_field, x, v)
     gradient(scalar_field, x)
@@ -269,6 +314,21 @@ def test_input_not_modified():
     curl(vector_field, x)
     assert np.array_equal(x, x_original)
     assert np.array_equal(v, v_original)
+
+
+# Each of these must call f once, on a batch with one point per row
+def test_function_is_called_with_one_batch():
+    shapes = []
+
+    def recording(x):
+        shapes.append(x.shape)
+        return scalar_field(x)
+
+    gradient(recording, POINT, method="central")
+    gradient(recording, POINT, method="forward")
+    laplacian(recording, POINT)
+    partial_derivative(recording, POINT, 0)
+    assert shapes == [(6, 3), (4, 3), (7, 3), (2, 3)]
 
 
 # ---------- Agreement with a trusted library ----------
@@ -304,22 +364,25 @@ def test_jacobian_matches_scipy():
         (lambda: second_derivative(np.sin, 0.7, h=-1.0), "positive"),
         (lambda: laplacian(scalar_field, POINT, h=0.0), "positive"),
         (lambda: hessian(scalar_field, POINT, h=np.nan), "positive"),
-        (lambda: derivative(np.sin, [0.7]), "not a scalar"),
         (lambda: derivative(np.sin, 1j), "Complex"),
         (lambda: derivative(np.sin, np.inf), "finite"),
+        (lambda: derivative(np.sin, [0.7, np.nan]), "finite"),
         (lambda: derivative(np.sin, 1e20, h=1e-8), "too small"),
+        (lambda: second_derivative(np.sin, 1e20, h=1e-8), "too small"),
+        (lambda: gradient(scalar_field, [1e20, 1.0, 2.0]), "too small"),
+        (lambda: derivative(lambda x: x[:1], [0.7, 0.8]), "f must return"),
         (lambda: gradient(scalar_field, [[1.0, 2.0, 3.0]]), "not a vector"),
         (lambda: gradient(scalar_field, []), "empty"),
         (lambda: gradient(scalar_field, [np.nan, 1.0, 2.0]), "finite"),
         (lambda: gradient(scalar_field, [1j, 1.0, 2.0]), "Complex"),
-        (lambda: gradient(vector_field, POINT), "scalar"),
-        (lambda: gradient(lambda x: 1j * x[0], POINT), "Complex"),
+        (lambda: gradient(vector_field, POINT), "f must return"),
+        (lambda: gradient(lambda x: 1j * x[..., 0], POINT), "Complex"),
         (
             lambda: directional_derivative(scalar_field, POINT, [1.0, 0.0]),
             "same length",
         ),
-        (lambda: jacobian(scalar_field, POINT), "vector"),
-        (lambda: divergence(lambda x: x[:2], POINT), "length 3"),
+        (lambda: jacobian(scalar_field, POINT), "F must return"),
+        (lambda: divergence(lambda x: x[..., :2], POINT), "length 3"),
         (lambda: curl(lambda x: x, [1.0, 2.0]), "3 dimensions"),
     ],
     ids=[
@@ -331,24 +394,43 @@ def test_jacobian_matches_scipy():
         "h-second-derivative",
         "h-laplacian",
         "h-hessian-nan",
-        "x-not-scalar",
         "x-complex-scalar",
         "x-infinite-scalar",
-        "h-too-small",
+        "x-nan-in-array",
+        "h-too-small-derivative",
+        "h-too-small-second-derivative",
+        "h-too-small-gradient",
+        "f-wrong-length",
         "x-2d",
         "x-empty",
         "x-nan",
         "x-complex",
-        "f-returns-vector",
+        "f-returns-vectors",
         "f-returns-complex",
         "v-length",
-        "F-returns-scalar",
+        "F-returns-scalars",
         "F-wrong-length",
         "curl-2d",
     ],
 )
 def test_invalid_input_raises(call, message):
     with pytest.raises(ValueError, match=message):
+        call()
+
+
+# A function written for one point must be rejected, not misread. The
+# second case has a square batch (two points in two dimensions), where the
+# shapes would otherwise match by accident.
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda: gradient(lambda x: np.sum(x**2), POINT),
+        lambda: partial_derivative(lambda x: x[0] ** 2 + x[1], [1.0, 2.0], 0),
+    ],
+    ids=["returns-scalar", "square-batch"],
+)
+def test_single_point_function_raises(call):
+    with pytest.raises(ValueError, match="f must return"):
         call()
 
 

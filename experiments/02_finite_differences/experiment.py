@@ -37,14 +37,14 @@ trunc_coeffs = {"forward": 1 / 2, "central": 1 / 6}
 eps = np.finfo(np.float64).eps
 
 
-def sum_exp(x: np.ndarray) -> float:
-    """Return the test function f(x) = sum of exp(x[i])."""
-    return np.sum(np.exp(x))
+def sum_exp(x: np.ndarray) -> np.ndarray:
+    """Return the test function f(x) = sum of exp(x[i]), for each row."""
+    return np.sum(np.exp(x), axis=-1)
 
 
-def sum_squares(x: np.ndarray) -> float:
-    """Return f(x) = sum of x[i]**2, used for the known-answer check."""
-    return np.sum(x**2)
+def sum_squares(x: np.ndarray) -> np.ndarray:
+    """Return f(x) = sum of x[i]**2 for each row, for the known-answer check."""
+    return np.sum(x**2, axis=-1)
 
 
 def n_points(n: int) -> int:
@@ -250,17 +250,15 @@ def main() -> None:
 
     # Same sweep in one variable, for the first and second derivative of
     # exp, both with central differences
-    first_squared = np.zeros(len(steps))
-    second_squared = np.zeros(len(steps))
-    for x in rng.uniform(0, 1, size=aside_points):
-        exact = np.exp(x)
-        for k, h in enumerate(steps):
-            first = derivative(np.exp, x, h=h, method="central")
-            second = second_derivative(np.exp, x, h=h)
-            first_squared[k] += ((first - exact) / exact) ** 2
-            second_squared[k] += ((second - exact) / exact) ** 2
-    first_errors = np.sqrt(first_squared / aside_points)
-    second_errors = np.sqrt(second_squared / aside_points)
+    points = rng.uniform(0, 1, size=aside_points)
+    exact = np.exp(points)
+    first_errors = np.zeros(len(steps))
+    second_errors = np.zeros(len(steps))
+    for k, h in enumerate(steps):
+        first = derivative(np.exp, points, h=h, method="central")
+        second = second_derivative(np.exp, points, h=h)
+        first_errors[k] = np.sqrt(np.mean(((first - exact) / exact) ** 2))
+        second_errors[k] = np.sqrt(np.mean(((second - exact) / exact) ** 2))
 
     # Rough model: truncation h**2 / 12, rounding 4 * eps / h**2
     second_model_step = (48 * eps) ** (1 / 4)
