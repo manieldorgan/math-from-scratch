@@ -3,6 +3,13 @@ import numpy.typing as npt
 
 QR_VERSIONS = ["unshifted", "shifted", "shifted_deflation"]
 
+__all__ = [
+    "QR_VERSIONS",
+    "qr_eigvals",
+    "randiagonalizable",
+    "randiagonalizable_from_eigs",
+]
+
 
 def qr_eigvals(
     A: npt.ArrayLike,
@@ -255,3 +262,38 @@ def randiagonalizable(
     eigs = rng.uniform(eigenrange[0], eigenrange[1], size=(shape[0],))
     D = np.diag(eigs)
     return P @ D @ np.linalg.inv(P), eigs
+
+
+def randiagonalizable_from_eigs(
+    eigs: np.ndarray, rng: np.random.Generator
+) -> tuple[np.ndarray, np.ndarray]:
+    """Form a random diagonalizable matrix from given real eigenvalues.
+
+    Builds P D P^{-1}, where P has standard normal entries (resampled until
+    its condition number is at most 1000, so the eigenvectors are not nearly
+    dependent) and D is diagonal with eigenvalues from eigs.
+
+    Parameters
+    ----------
+    eigs : ndarray of shape (m,)
+        The eigenvalues of the diagonal matrix D.
+    rng : numpy.random.Generator
+        Random generator used for P and the eigenvalues.
+
+    Returns
+    -------
+    A : ndarray of shape (m, m)
+        The diagonalizable matrix P D P^{-1}.
+    eigenvalues : ndarray of shape (m,)
+        Its eigenvalues, in the order they appear in D.
+    """
+    good_cond = False
+
+    while not good_cond:
+        P = rng.standard_normal(size=(len(eigs), len(eigs)))
+        cond = np.linalg.cond(P)
+
+        if cond < 1000:
+            good_cond = True
+
+    return P @ np.diag(eigs) @ np.linalg.inv(P), eigs

@@ -1,13 +1,5 @@
-"""Linear algebra methods."""
+from . import eigenvalues, linear_systems
+from .eigenvalues import *  # noqa: F403
+from .linear_systems import *  # noqa: F403
 
-from .eigenvalues import (
-    QR_VERSIONS,
-    qr_eigvals,
-    randiagonalizable,
-)
-
-__all__ = [
-    "QR_VERSIONS",
-    "qr_eigvals",
-    "randiagonalizable",
-]
+__all__ = [*eigenvalues.__all__, *linear_systems.__all__]

@@ -329,6 +329,74 @@ def test_verlet_matches_scipy():
     assert v[-1] == pytest.approx(reference.y[1, -1], abs=1e-4)
 
 
+# ---------- A constant Jacobian for Newton's method ----------
+
+
+# For a linear problem, the supplied matrix and the finite difference
+# Jacobian must give the same solution
+@pytest.mark.parametrize("name", IMPLICIT)
+def test_fixed_jacobian_matches_finite_differences(name):
+    matrix = np.array([[-2.0, 1.0], [1.0, -3.0]])
+
+    def linear(t, y):
+        return matrix @ y
+
+    _, finite = solve(linear, (0, 1), [1.0, 2.0], 10, name)
+    _, fixed = solve(linear, (0, 1), [1.0, 2.0], 10, name, jacobian=matrix)
+    assert fixed == pytest.approx(finite, rel=1e-9)
+
+
+@pytest.mark.parametrize("name", IMPLICIT)
+def test_fixed_jacobian_compiled_matches_python(name):
+    rates = np.array([1.0, 3.0])
+    jacobian = -np.diag(rates)
+    _, compiled = solve(
+        compiled_decay,
+        (0, 1),
+        [1.0, 2.0],
+        20,
+        name,
+        args=(rates,),
+        jacobian=jacobian,
+    )
+    _, python = solve(
+        compiled_decay.py_func,
+        (0, 1),
+        [1.0, 2.0],
+        20,
+        name,
+        args=(rates,),
+        jacobian=jacobian,
+    )
+    assert compiled == pytest.approx(python, rel=1e-10)
+
+
+# An inexact Jacobian (here zero) changes the number of Newton updates,
+# not the answer
+@pytest.mark.parametrize("name", IMPLICIT)
+def test_approximate_jacobian_still_converges(name):
+    tolerance = {1: 5e-3, 2: 1e-5}[ORDERS[name]]
+    _, y = solve(logistic, (0, 5), 0.1, 2000, name, jacobian=[[0.0]])
+    exact = 1 / (1 + 9 * math.exp(-5.0))
+    assert y[-1] == pytest.approx(exact, rel=tolerance)
+
+
+@pytest.mark.parametrize(
+    "jacobian, message",
+    [
+        ([[1.0, 2.0]], "must have shape"),
+        ([[np.nan]], "finite"),
+        ([[1j]], "Complex"),
+    ],
+    ids=["shape", "nan", "complex"],
+)
+def test_invalid_jacobian_raises(jacobian, message):
+    with pytest.raises(ValueError, match=message):
+        solve_ode(
+            growth, (0, 1), 1.0, 4, method="backward_euler", jacobian=jacobian
+        )
+
+
 # ---------- Bad input and failures ----------
 
 

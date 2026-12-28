@@ -6,6 +6,10 @@ import numpy.typing as npt
 from numba import njit
 from numba.extending import is_jitted
 
+from numerics.linalg.linear_systems import lu_factor_kernel, lu_solve_kernel
+
+__all__ = ["ODE_METHODS", "solve_ode", "velocity_verlet"]
+
 ODE_METHODS = [
     "forward_euler",
     "heun",
@@ -31,6 +35,7 @@ def solve_ode(
     args: tuple = (),
     tolerance: float = 1e-10,
     maxiter: int = 50,
+    jacobian: npt.ArrayLike | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Solve an initial value problem y' = f(t, y) with a fixed step size.
 
@@ -79,6 +84,14 @@ def solve_ode(
     maxiter : int, default=50
         Used by the implicit methods only. Maximum number of Newton updates
         per step.
+    jacobian : array_like of shape (d, d), optional
+        Used by the implicit methods only. A constant matrix used as the
+        Jacobian of `f` in every Newton update, in place of finite
+        differences. It is exact when `f` is linear in `y` with this
+        matrix. An approximate matrix changes how many updates are
+        needed, not the answer. The matrix I - h * theta * jacobian is
+        factored once per run with this repo's LU factorization, so each
+        update costs order d^2.
 
     Returns
     -------
@@ -96,8 +109,10 @@ def solve_ode(
         numbers, if `y0` has a complex dtype, has more than one dimension,
         is empty, or contains NaN or infinite entries, if `n` or `maxiter`
         is less than 1, if `args` is not a tuple, if `tolerance` is not a
-        positive, finite number, or if `f` does not return a real array
-        with the shape of the state.
+        positive, finite number, if `f` does not return a real array
+        with the shape of the state, or if jacobian does not have shape (d, d)
+        or is not real and finite
+
     RuntimeError
         If Newton's method has not converged within `maxiter` updates at
         some step.
@@ -115,6 +130,7 @@ def solve_ode(
     tolerance = _check_tolerance(tolerance)
     maxiter = _check_count(maxiter, name="maxiter")
     _check_output(f, t0, state, args, "f")
+    fixed_jacobian, use_fixed = _check_jacobian(jacobian, state.size)
 
     t = np.linspace(t0, t1, n + 1)
     h = (t1 - t0) / n
@@ -127,7 +143,16 @@ def solve_ode(
     else:
         kernel = _implicit_kernel if compiled else _implicit_kernel.py_func
         y, failed_step = kernel(
-            function, t, h, state, args, _THETAS[method], tolerance, maxiter
+            function,
+            t,
+            h,
+            state,
+            args,
+            _THETAS[method],
+            tolerance,
+            maxiter,
+            fixed_jacobian,
+            use_fixed,
         )
         if failed_step > 0:
             raise RuntimeError(
@@ -262,13 +287,16 @@ def _explicit_kernel(f, t, h, y0, args, code):
 
 
 @njit
-def _implicit_kernel(f, t, h, y0, args, theta, tolerance, maxiter):
+def _implicit_kernel(
+    f, t, h, y0, args, theta, tolerance, maxiter, fixed_jacobian, use_fixed
+):
     """Run every step of an implicit theta method, with Newton's method.
 
     Each step solves
     z = y + h * ((1 - theta) * f(t, y) + theta * f(t + h, z)) for z.
-    Newton's method starts from the forward Euler prediction and uses a
-    central difference Jacobian with steps scaled by the size of z.
+    Newton's method starts from the forward Euler prediction. Its
+    Jacobian is either a central difference with steps scaled by the size
+    of z, or a constant matrix supplied by the caller.
 
     Parameters
     ----------
@@ -289,6 +317,10 @@ def _implicit_kernel(f, t, h, y0, args, theta, tolerance, maxiter):
         most tolerance * (1 + max|z|).
     maxiter : int
         Maximum number of Newton updates per step.
+    fixed_jacobian : ndarray of shape (d, d)
+        Constant Jacobian of `f`. All zeros when `use_fixed` is False.
+    use_fixed : bool
+        True to use `fixed_jacobian`, and False to use finite differences.
 
     Returns
     -------
@@ -303,6 +335,9 @@ def _implicit_kernel(f, t, h, y0, args, theta, tolerance, maxiter):
     y = np.empty((n + 1, d))
     y[0] = y0
     identity = np.eye(d)
+    # With a constant Jacobian the Newton matrix never changes, so it is
+    # factored once. Without one, this factors the identity and is unused.
+    factors, pivots = lu_factor_kernel(identity - h * theta * fixed_jacobian)
     for k in range(n):
         yk = y[k].copy()
         fk = f(t[k], yk, *args)
@@ -319,18 +354,21 @@ def _implicit_kernel(f, t, h, y0, args, theta, tolerance, maxiter):
             if iteration == maxiter:
                 break
 
-            jacobian = np.empty((d, d))
-            for j in range(d):
-                step = _FD_STEP * max(1.0, abs(z[j]))
-                upper = z.copy()
-                upper[j] += step
-                lower = z.copy()
-                lower[j] -= step
-                jacobian[:, j] = (
-                    f(t[k + 1], upper, *args) - f(t[k + 1], lower, *args)
-                ) / (upper[j] - lower[j])
-            matrix = identity - h * theta * jacobian
-            z = z - np.linalg.solve(matrix, residual)
+            if use_fixed:
+                z = z - lu_solve_kernel(factors, pivots, residual)
+            else:
+                jacobian = np.empty((d, d))
+                for j in range(d):
+                    step = _FD_STEP * max(1.0, abs(z[j]))
+                    upper = z.copy()
+                    upper[j] += step
+                    lower = z.copy()
+                    lower[j] -= step
+                    jacobian[:, j] = (
+                        f(t[k + 1], upper, *args) - f(t[k + 1], lower, *args)
+                    ) / (upper[j] - lower[j])
+                matrix = identity - h * theta * jacobian
+                z = z - np.linalg.solve(matrix, residual)
 
         if not converged:
             return y, k + 1
@@ -572,3 +610,40 @@ def _check_count(n: int, name: str = "n") -> int:
     if n < 1:
         raise ValueError(f"{name} must be a positive integer")
     return n
+
+
+def _check_jacobian(
+    jacobian: npt.ArrayLike | None, d: int
+) -> tuple[np.ndarray, bool]:
+    """Return the constant Jacobian as a float64 matrix, after checking it.
+
+    Parameters
+    ----------
+    jacobian : array_like or None
+        Constant Jacobian to check.
+    d : int
+        Number of equations.
+
+    Returns
+    -------
+    matrix : ndarray of shape (d, d)
+        A new array. All zeros if `jacobian` is None.
+    use_fixed : bool
+        True if `jacobian` was given.
+
+    Raises
+    ------
+    ValueError
+        If `jacobian` has a complex dtype, does not have shape (d, d), or
+        contains NaN or infinite entries.
+    """
+    if jacobian is None:
+        return np.zeros((d, d)), False
+    if np.iscomplexobj(jacobian):
+        raise ValueError("Complex input not allowed")
+    matrix = np.array(jacobian, dtype=np.float64, order="C")
+    if matrix.shape != (d, d):
+        raise ValueError(f"jacobian must have shape ({d}, {d})")
+    if not np.all(np.isfinite(matrix)):
+        raise ValueError("jacobian must be finite")
+    return matrix, True

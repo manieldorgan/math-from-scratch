@@ -6,6 +6,8 @@ import numpy.typing as npt
 
 from .differentiation import derivative
 
+__all__ = ["newton"]
+
 
 def newton(
     f: Callable[[np.ndarray], np.ndarray],
