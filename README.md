@@ -9,6 +9,7 @@ Numerical methods implemented from scratch in Python, for learning and for reuse
 | | Experiment | Finding |
 |:--|:--|:--|
 | 01 | [QR algorithm](experiments/01_qr_algorithm/writeup.md) | On 51 random 4 × 4 matrices, shifting and deflation cut the median number of steps to find all eigenvalues from 175 to 10. For the two versions that converge linearly, the measured rates match theory (0.9154 against 0.9155 unshifted, and 0.7078 against 0.7078 shifted). |
+| 02 | [Finite differences](experiments/02_finite_differences/writeup.md) | For the gradient of a sum of exponentials, the smallest achievable error grows with the dimension n: from 9.1e-9 at n = 1 to 2.1e-7 at n = 1024 with forward differences, and from 8.4e-12 to 8.1e-10 with central differences. The measured growth exponents (0.45 and 0.65) are close to the predicted 1/2 and 2/3. |
 
 ## Install
 
@@ -50,6 +51,7 @@ The script prints the numbers used in the write-up and saves its figures to the 
 
 ```
 src/numerics/        # the package
+    differentiation.py
     linalg/
         eigenvalues.py
 tests/               # one test file per module
