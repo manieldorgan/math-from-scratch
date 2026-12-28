@@ -32,7 +32,7 @@ from numerics.linalg import qr_eigvals
 A = np.array([[4.0, 1.0], [2.0, 3.0]])
 eigs, distances = qr_eigvals(A, version="shifted_deflation")
 
-print(np.sort(eigs))       # approximately [2, 5]
+print(np.sort(eigs))  # approximately [2, 5]
 print(len(distances) - 1)  # number of QR steps taken
 ```
 
@@ -59,10 +59,3 @@ experiments/
         writeup.md
         results/     # figures
 ```
-
-## Planned
-
-- Gram–Schmidt orthogonalization
-- Least squares
-- Verlet integration
-- Finite differences, and the step size that minimizes their error
