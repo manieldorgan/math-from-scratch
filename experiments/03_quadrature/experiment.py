@@ -318,24 +318,36 @@ def main() -> None:
     fig1.suptitle("Quadrature error against the number of slices")
     fig1.savefig(RESULTS / "order_plot.png", dpi=200)
 
-    # Figure 2: error against n for the periodic integrand
+    # Figure 2: error against n for the periodic integrand. The trapezoid
+    # and midpoint errors are equal in size, so they get different markers.
+    marker_styles = {
+        "Trapezoid": {
+            "marker": "o",
+            "markersize": 9,
+            "markerfacecolor": "none",
+        },
+        "Midpoint": {"marker": "x", "markersize": 6},
+        "Simpson": {"marker": "o", "markersize": 5},
+    }
+    line_styles = {"Trapezoid": "--", "Midpoint": ":", "Simpson": "--"}
     fig2, ax2 = plt.subplots(figsize=(8, 4), layout="constrained")
     for rule in ("Trapezoid", "Midpoint", "Simpson"):
         ax2.semilogy(
             periodic_sizes,
             nonzero(periodic_errors[rule]),
-            marker="o",
             linestyle="none",
             color=colors[rule],
             label=f"{rule}, measured",
+            **marker_styles[rule],
         )
         ax2.semilogy(
             periodic_sizes,
             np.abs(predicted[rule]),
-            linestyle="--",
+            linestyle=line_styles[rule],
             color=colors[rule],
             label=f"{rule}, predicted",
         )
+    ax2.set_ylim(1e-17, 1e1)
     ax2.set_xlabel("Number of slices n")
     ax2.set_ylabel("Absolute error")
     ax2.set_xticks(periodic_sizes)

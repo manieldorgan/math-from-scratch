@@ -342,6 +342,7 @@ def test_non_integer_count_raises():
 
 # The integral of x^(-1/2) over [0, 1] is 2. The tolerance is loose because
 # any rule converges slowly here; the point is that the result is infinite.
+@pytest.mark.filterwarnings("ignore:divide by zero")
 @pytest.mark.xfail(
     strict=True,
     reason="Endpoint singularities are not handled: the trapezoid rule "

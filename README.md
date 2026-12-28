@@ -10,6 +10,7 @@ Numerical methods implemented from scratch in Python, for learning and for reuse
 |:--|:--|:--|
 | 01 | [QR algorithm](experiments/01_qr_algorithm/writeup.md) | On 51 random 4 × 4 matrices, shifting and deflation cut the median number of steps to find all eigenvalues from 175 to 10. For the two versions that converge linearly, the measured rates match theory (0.9154 against 0.9155 unshifted, and 0.7078 against 0.7078 shifted). |
 | 02 | [Finite differences](experiments/02_finite_differences/writeup.md) | For the gradient of a sum of exponentials, the smallest achievable error grows with the dimension n: from 9.1e-9 at n = 1 to 2.1e-7 at n = 1024 with forward differences, and from 8.4e-12 to 8.1e-10 with central differences. The measured growth exponents (0.45 and 0.65) are close to the predicted 1/2 and 2/3. |
+| 03 | [Quadrature](experiments/03_quadrature/writeup.md) | On exp(x), the measured orders of six rules match theory (1, 2, and 4), and with 256 slices Simpson's error (2.2e-12) is about a million times smaller than the trapezoid rule's (2.2e-6). On sqrt(x), both fall to order 1.5 and Simpson is only 2.5 times better. On a smooth periodic integrand the trapezoid rule wins: with 8 slices its error is 1.3e-6, against 1.1e-2 for Simpson. |
 
 ## Install
 
@@ -52,6 +53,8 @@ The script prints the numbers used in the write-up and saves its figures to the 
 ```
 src/numerics/        # the package
     differentiation.py
+    integration/
+        quadrature.py
     linalg/
         eigenvalues.py
 tests/               # one test file per module
