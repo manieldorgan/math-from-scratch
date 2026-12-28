@@ -7,6 +7,7 @@ eps = np.finfo(np.float64).eps
 # Model: the relative truncation error is coeff * h**order
 orders = {"forward": 1, "central": 2}
 trunc_coeffs = {"forward": 1 / 2, "central": 1 / 6}
+denominators = {"forward": 1, "central": 2}
 
 
 def sum_exp(x: np.ndarray) -> np.ndarray:
@@ -54,11 +55,13 @@ def rounding_level(points: np.ndarray) -> float:
 
 def model_errors(rho: float, method: str, steps: np.ndarray) -> np.ndarray:
     """Return the model's relative error at every step size."""
+    rho = rho / denominators[method]
     truncation = trunc_coeffs[method] * steps ** orders[method]
     return np.sqrt(truncation**2 + (rho / steps) ** 2)
 
 
 def model_best(rho: float, method: str) -> tuple[float, float]:
+    rho = rho / denominators[method]
     """Return the step size that minimizes the model, and its error."""
     p, c = orders[method], trunc_coeffs[method]
     best_step = (rho**2 / (p * c**2)) ** (1 / (2 * p + 2))

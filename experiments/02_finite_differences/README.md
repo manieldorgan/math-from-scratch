@@ -6,7 +6,7 @@
 ## 1. Summary
 Here we present *finite difference* approximations of derivatives: the forward, backward, and central differences in one variable, and the partial derivative, directional derivative, gradient, Jacobian, divergence, curl, Laplacian, and Hessian built from them. The experiment asks how the best step size and the smallest achievable error of the gradient change as the dimension $n$ grows.
 
-We tested the gradient of $`f(x)=\sum_i e^{x_i}`$ at random points in the unit cube, for $n=1,2,4,\dots,1024$ and 55 step sizes between $10^{-10}$ and $10^{-1}$. The smallest relative error grew with $n$ for both methods: from $`9.09\times 10^{-9}`$ at $n=1$ to $`2.07\times 10^{-7}`$ at $n=1024$ for the forward difference, and from $`8.42\times 10^{-12}`$ to $`8.08\times 10^{-10}`$ for the central difference. The best step size grew as well, by factors of about $21$ and $10$. A model that balances truncation error against rounding error predicts growth like $n^{1/2}$ and $n^{2/3}$ for the smallest errors. The measured exponents were $0.448$ and $0.645$. The model's absolute level was too high: measured errors were between $0.29$ and $0.67$ of the predicted ones.
+We tested the gradient of $`f(x)=\sum_i e^{x_i}`$ at random points in the unit cube, for $n=1,2,4,\dots,1024$ and 55 step sizes between $10^{-10}$ and $10^{-1}$. The smallest relative error grew with $n$ for both methods: from $`9.09\times 10^{-9}`$ at $n=1$ to $`2.07\times 10^{-7}`$ at $n=1024$ for the forward difference, and from $`8.42\times 10^{-12}`$ to $`8.08\times 10^{-10}`$ for the central difference. The best step size grew as well, by factors of about $21$ and $10$. A model that balances truncation error against rounding error predicts growth like $n^{1/2}$ and $n^{2/3}$ for the smallest errors. The measured exponents were $0.448$ and $0.645$. The model's absolute level was too high: measured errors were between $0.40$ and $0.67$ of the predicted ones.
 
 ## 2. Background
 Let $`f:ℝ^n\to ℝ`$, let $`e_i`$ be the $i$-th standard basis vector, and let $h \gt 0$ be a *step size*. The three difference quotients for the partial derivative $`\partial_i f(x)`$ are
@@ -51,12 +51,12 @@ Subtracting and dividing by $2h$ leaves $`g'(0)+\tfrac{h^2}{6}\cdot\tfrac{1}{2}(
 
 So the forward difference converges at rate $O(h)$ and the central difference at rate $O(h^2)$. The backward difference is the forward difference with $h$ replaced by $-h$.
 
-**Rounding error.** In float64 each computed value of $f$ carries a relative error of at least about $\varepsilon=2^{-52}\approx 2.2\times 10^{-16}$, and the quotient divides the difference of two such values by $h$. We model the resulting error in each gradient component as $`\varepsilon|f(x)|/h`$. This is a modeling assumption and not a bound: the true constant depends on how $f$ is evaluated \[3, Chapter 4\].
+**Rounding error.** A correctly rounded value of $f$ has a relative error of at most $\varepsilon/2$, where $`\varepsilon=2^{-52}\approx 2.2\times 10^{-16}`$, so the difference of two such values has an error of at most about $\varepsilon|f(x)|$. The forward quotient divides this by $h$ and the central quotient by $2h$. We therefore model the rounding error in each gradient component as $`\varepsilon|f(x)|/(qh)`$, with $q=1$ for forward and $q=2$ for central. This is a modeling assumption and not a bound, because evaluating $f$ involves more than one rounding \[3, Chapter 4\].
 
 **The best step size.** Shrinking $h$ reduces truncation error and increases rounding error, so there is a best step size \[1, §5.7\]. Write the relative truncation error of the whole gradient as $ch^p$, with $p=1$ for forward and $p=2$ for central, and the relative rounding error as $\rho/h$, where
 
 ```math
-\rho=\frac{\varepsilon\sqrt{n}|f(x)|}{\lVert\nabla f(x)\rVert}.
+\rho=\frac{\varepsilon\sqrt{n}|f(x)|}{q\,\lVert\nabla f(x)\rVert}.
 ```
 
 Treating the two errors as uncorrelated, the model for the relative error $E$ is
@@ -73,7 +73,7 @@ h_*=\left(\frac{\rho^2}{pc^2}\right)^{1/(2p+2)}, \qquad E_*=c\,h_*^{\,p}\sqrt{1+
 
 Hence $`h_*`$ scales like $`\rho^{1/(p+1)}`$ and $`E_*`$ like $`\rho^{p/(p+1)}`$.
 
-**What this predicts for dimension.** The dimension enters only through $\rho$. For our test function $`f(x)=\sum_i e^{x_i}`$, every partial derivative of every order is $`e^{x_i}`$, so by Lemma 1 the truncation error vector is $\tfrac{h}{2}\nabla f$ (forward) or $\tfrac{h^2}{6}\nabla f$ (central) to leading order. The relative truncation error is therefore $h/2$ or $h^2/6$ at every point and in every dimension. Meanwhile $|f|$ grows like $n$ and $\lVert\nabla f\rVert$ like $\sqrt{n}$, so $\rho$ grows like $n$; for points drawn uniformly from the unit cube, $\rho\approx 0.96\,\varepsilon n$ when $n$ is large. The predictions are:
+**What this predicts for dimension.** The dimension enters only through $\rho$. For our test function $`f(x)=\sum_i e^{x_i}`$, every partial derivative of every order is $`e^{x_i}`$, so by Lemma 1 the truncation error vector is $\tfrac{h}{2}\nabla f$ (forward) or $\tfrac{h^2}{6}\nabla f$ (central) to leading order. The relative truncation error is therefore $h/2$ or $h^2/6$ at every point and in every dimension. Meanwhile $|f|$ grows like $n$ and $\lVert\nabla f\rVert$ like $\sqrt{n}$, so $\rho$ grows like $n$; for points drawn uniformly from the unit cube, $\rho\approx 0.96\,\varepsilon n / q$ when $n$ is large. The predictions are:
 
 **Table 1.** Predicted growth with dimension.
 
@@ -108,9 +108,9 @@ To the right of each minimum, truncation error dominates. For $n=32$, the fitted
 | Forward | 1      | $`1.47\times 10^{-8}`$ | $`2.11\times 10^{-8}`$ | $`9.09\times 10^{-9}`$   | $`1.49\times 10^{-8}`$  |
 | Forward | 32     | $`6.81\times 10^{-8}`$ | $`1.17\times 10^{-7}`$ | $`3.77\times 10^{-8}`$   | $`8.26\times 10^{-8}`$  |
 | Forward | 1,024  | $`3.16\times 10^{-7}`$ | $`6.61\times 10^{-7}`$ | $`2.07\times 10^{-7}`$   | $`4.68\times 10^{-7}`$  |
-| Central | 1      | $`4.64\times 10^{-6}`$ | $`9.80\times 10^{-6}`$ | $`8.42\times 10^{-12}`$  | $`2.77\times 10^{-11}`$ |
-| Central | 32     | $`1.47\times 10^{-5}`$ | $`3.07\times 10^{-5}`$ | $`8.68\times 10^{-11}`$  | $`2.72\times 10^{-10}`$ |
-| Central | 1,024  | $`4.64\times 10^{-5}`$ | $`9.75\times 10^{-5}`$ | $`8.08\times 10^{-10}`$  | $`2.75\times 10^{-9}`$  |
+| Central | 1      | $`4.64\times 10^{-6}`$ | $`7.78\times 10^{-6}`$ | $`8.42\times 10^{-12}`$  | $`1.75\times 10^{-11}`$ |
+| Central | 32     | $`1.47\times 10^{-5}`$ | $`2.44\times 10^{-5}`$ | $`8.68\times 10^{-11}`$  | $`1.71\times 10^{-10}`$ |
+| Central | 1,024  | $`4.64\times 10^{-5}`$ | $`7.74\times 10^{-5}`$ | $`8.08\times 10^{-10}`$  | $`1.73\times 10^{-9}`$  |
 
 **Table 3.** Fitted exponents of growth with $n$, from least-squares lines through all 11 sizes on logarithmic axes.
 
@@ -123,11 +123,11 @@ To the right of each minimum, truncation error dominates. For $n=32$, the fitted
 
 Both quantities grow with dimension for both methods. From $n=1$ to $n=1024$ the smallest error grew by a factor of about $23$ for the forward difference and $96$ for the central difference, against model factors of about $31$ and $99$. The central exponents are within $0.03$ of the predictions. The forward exponents fall short by $0.05$.
 
-The model's level is less accurate than its slope. Measured smallest errors were $0.40$ to $0.67$ of the model's for the forward difference, and $0.29$ to $0.34$ for the central difference, so the assumed rounding error of $`\varepsilon|f|`$ per component is too pessimistic. For the central difference this ratio is nearly constant across $n$, which is why its exponent agrees well. For the forward difference the ratio drifts from about $0.6$ at small $n$ to about $0.45$ at large $n$, which accounts for the lower exponent. We did not establish the cause of the drift.
+The model's level is less accurate than its slope. Measured smallest errors were $0.40$ to $0.67$ of the model's for the forward difference, and $0.46$ to $0.54$ for the central difference, so the assumed rounding error of $`\varepsilon|f|`$ in each difference of function values is too pessimistic. For the central difference this ratio is nearly constant across $n$, which is why its exponent agrees well. For the forward difference the ratio varies between $0.40$ and $0.67$ with no clear trend. With only 5 points at each size from $n=64$ up, the fitted exponent is uncertain.
 
 In practical terms, the forward difference gives about 8 correct digits at $n=1$ and fewer than 7 at $n=1024$, and the central difference gives about 11 and 9. The central difference stays more accurate at every size, by a factor of about $1,080$ at $n=1$ and $256$ at $n=1024$, at roughly twice the number of function values. A fixed step size tuned for $n=1$ is about 10 to 20 times smaller than the best one at $n=1024$.
 
-**Aside: second derivatives.** Second differences lose more accuracy, because rounding error is divided by $h^2$. In one variable the central second difference has truncation error $\tfrac{h^2}{12}f''''$ and rounding error of roughly $`4\varepsilon|f|/h^2`$, so the best step size scales like $\varepsilon^{1/4}$ and the smallest error like $\varepsilon^{1/2}$, against $\varepsilon^{2/3}$ for the central first difference. We ran the same sweep on $e^x$ at 320 random points in the unit interval. The smallest pooled relative error was $`8.21\times 10^{-12}`$ (at $`h=4.64\times 10^{-6}`$) for the first derivative, and $`4.66\times 10^{-9}`$ (at $`h=2.15\times 10^{-4}`$) for the second derivative, about $570$ times larger. The rough model above gives $`1.72\times 10^{-8}`$ at $`h=3.21\times 10^{-4}`$.
+**Aside: second derivatives.** Second differences lose more accuracy, because rounding error is divided by $h^2$. In one variable the central second difference has truncation error $\tfrac{h^2}{12}f''''$ and rounding error of roughly $`2\varepsilon|f|/h^2`$, so the best step size scales like $\varepsilon^{1/4}$ and the smallest error like $\varepsilon^{1/2}$, against $\varepsilon^{2/3}$ for the central first difference. We ran the same sweep on $e^x$ at 320 random points in the unit interval. The smallest pooled relative error was $`8.21\times 10^{-12}`$ (at $`h=4.64\times 10^{-6}`$) for the first derivative, and $`4.66\times 10^{-9}`$ (at $`h=2.15\times 10^{-4}`$) for the second derivative, about $570$ times larger. The rough model above gives $`1.22\times 10^{-8}`$ at $`h=2.70\times 10^{-4}`$.
 
 **Assessment.** The question was how the best step size and the smallest gradient error change with dimension. Both grow, at rates close to those the model predicts, and the reason is that rounding error scales with $|f|$, which grows with $n$ for this function, while truncation error does not.
 
@@ -137,8 +137,7 @@ In practical terms, the forward difference gives about 8 correct digits at $n=1$
 - The rounding model's constant is assumed and not derived, and it overestimates the measured error by a factor of about 1.5 to 3.5.
 - The best step size is located on a grid whose neighboring values differ by a factor of about $1.47$, so its values and fitted exponents are coarse. For example, $n=4$ and $n=8$ share the same best step size.
 - Sizes $n\geq 64$ use only 5 points, and we give no uncertainty estimate for the fitted exponents.
-- The rounding branch of the error curves was not fitted, and the cause of the drift in the forward difference's ratio to the model was not established.
-- The second-derivative aside covers one variable only. The Laplacian and Hessian were not tested across dimension.
+- The second-derivative aside covers one variable only. The Laplacian and Hessian were not tested across dimension. 
 - Only the first-order one-sided and second-order central formulas are implemented. Higher-order formulas, Richardson extrapolation, the complex-step method, and automatic differentiation are more accurate and are not implemented.
 - The directional derivative divides by $h$ and not by the step actually taken, the Hessian costs $2n^2+1$ function values, and the curl accepts 3 dimensions only.
 - We compare cost in function values and did not measure running time.

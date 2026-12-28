@@ -85,8 +85,8 @@ def main() -> None:
         first_errors = np.sqrt(np.mean(results["aside_first"] ** 2, axis=1))
         second_errors = np.sqrt(np.mean(results["aside_second"] ** 2, axis=1))
 
-        # Rough model: truncation h**2 / 12, rounding 4 * eps / h**2
-        second_model_step = (48 * eps) ** (1 / 4)
+        # Rough model: truncation h**2 / 12, rounding 2 * eps / h**2
+        second_model_step = (24 * eps) ** (1 / 4)
         second_model_error = second_model_step**2 / 6
 
         report("\n----- Aside: second derivative in one variable -----")

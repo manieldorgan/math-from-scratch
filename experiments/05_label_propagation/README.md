@@ -6,7 +6,7 @@
 ## 1. Summary
 *Label propagation* spreads a few known labels over a graph by repeated averaging. Here we treat it as a time-stepping method for an ordinary differential equation, and ask how fast the solvers of [entry 04](../04_ode_solvers/README.md) reach its steady state.
 
-On a 10-nearest-neighbor graph of 400 two-moons points with 5 labels per class, the classic iteration is forward Euler with step size $1$, and it needs $9,456$ steps to come within $10^{-6}$ of the steady state. No explicit method does better per evaluation of the right-hand side. Backward Euler needs $8$ steps at step size $4096$. Crank–Nicolson is best near step size $64$, with $219$ steps, and gets worse beyond it, reaching $14,003$ steps at $4096$. The measured error factor per step matches the prediction to six digits in every stable run except Crank–Nicolson at large steps, where the prediction is an overestimate. The steady state classifies every unlabeled point correctly in all 20 trials with 5 or more labels per class.
+On a 10-nearest-neighbor graph of 400 two-moons points with 5 labels per class, the classic iteration is forward Euler with step size $1$, and it needs $9,456$ steps to come within $10^{-6}$ of the steady state. No explicit method does better per evaluation of the right-hand side at the step sizes tested. Backward Euler needs $8$ steps at step size $4096$. Crank–Nicolson is best near step size $64$, with $219$ steps, and gets worse beyond it, reaching $14,003$ steps at $4096$. The measured error factor per step matches the prediction to six digits in every stable run except Crank–Nicolson at large steps, where the prediction is an overestimate. The steady state classifies every unlabeled point correctly in all 20 trials with 5 or more labels per class.
 
 ## 2. Background
 Let $W$ be the symmetric weight matrix of a graph, $D$ the diagonal matrix of degrees, and $L=D-W$ the Laplacian. Split the nodes into labeled ones, with known values $y$, and unlabeled ones, with unknown values $u$, and write $`L_{UU}`$ and $`W_{UL}`$ for the corresponding blocks.
@@ -32,7 +32,7 @@ The graph construction, the label propagation iteration, and the ODE's right-han
 \rho(h)=\max_k\,\lvert R(h\mu_k)\rvert
 ```
 
-per step, and reaching a tolerance $\varepsilon$ from an initial error $`e_0`$ takes about $`\ln(\varepsilon/e_0)/\ln\rho(h)`$ steps. This estimate assumes the slowest mode is present in the error, so it is an upper estimate. Three predictions follow:
+per step, and reaching a tolerance $\varepsilon$ from an initial error $`e_0`$ takes about $`\ln(\varepsilon/e_0)/\ln\rho(h)`$ steps. This estimate assumes that the slowest mode makes up the whole initial error, so it is approximate. It is too high when that mode has little weight in the error. Three predictions follow:
 
 - **Explicit methods.** Forward Euler is stable only for $`h \lt 2/\mu_{\max}`$, and then $`\rho\approx 1-h\mu_{\min}`$. Higher order does not help, because the target is the steady state and not the path to it.
 - **Backward Euler.** $`\rho=1/(1+h\mu_{\min})`$, which falls to zero as $h$ grows.
@@ -79,7 +79,7 @@ Backward Euler follows its prediction at every step size, down to 8 steps. Crank
 - The convergence study uses one graph, one label set, and one seed. Other graphs have different eigenvalues, and so different step counts.
 - The module handles two classes and unit weights only.
 - We count steps and not running time. An implicit step costs a dense solve of order $d^2$, after a factorization of order $d^3$, and the Jacobian is stored as a dense matrix. This does not scale to large graphs; a sparse iterative solver is left for a future entry.
-- The predicted step counts are upper estimates based on the slowest mode. Crank–Nicolson at large steps beat them by about 27 percent.
+- The predicted step counts are estimates based on the slowest mode. Most are within 1 percent, but Crank–Nicolson at large steps needed about 27 percent fewer steps than predicted.
 - Newton's stopping rule cannot be met when the step size is so large that rounding error in $hf$ exceeds the tolerance. This happened at $h=10^9$ in testing, and not in the experiment.
 - Two moons is an easy dataset. The very low label rates at which the harmonic solution degrades \[3\] were not reached.
 - Poisson learning \[3\], nonlinear flows such as graph Allen–Cahn, and active learning are left for future entries.

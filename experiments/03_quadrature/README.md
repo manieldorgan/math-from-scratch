@@ -144,7 +144,7 @@ The trapezoid rule follows the prediction to four digits down to $`6.5\times 10^
 
 A rule of order $p$ should need about $10^{4/p}$ times as many points for a tolerance $10^4$ times smaller: $100$ for order $2$ and $10$ for order $4$. The measured factors are $128$ for the midpoint rule, $63$ for the trapezoid rule, and $6.6$ for Simpson's rule, which is consistent given that $n$ moves in factors of two. The left and right sums did not reach $10^{-8}$ with $65,536$ slices. The tangent rule costs four times as much as the midpoint rule at both tolerances.
 
-**Assessment.** A higher-order rule is more accurate only when the integrand is as smooth as the rule assumes. With bounded derivatives, order decides everything. With a singular derivative at an endpoint, all the rules beyond the Riemann sums share one order. For a smooth periodic integrand over a full period, the trapezoid rule beats Simpson's rule at every size tested.
+**Assessment.** A higher-order rule is more accurate only when the integrand is as smooth as the rule assumes. With bounded derivatives, order decides everything. With a singular derivative at an endpoint, all the rules beyond the Riemann sums share one order. For a smooth periodic integrand over a full period, the trapezoid rule beats Simpson's rule at every size tested except n=2.
 
 ## 5. Limitations
 - All rules use equally spaced nodes on a finite interval. Gaussian quadrature and adaptive rules are not implemented.
