@@ -2,7 +2,17 @@ import numpy as np
 import numpy.typing as npt
 from numba import njit
 
-__all__ = ["lu_factor", "lu_factor_kernel", "lu_solve", "lu_solve_kernel"]
+__all__ = [
+    "back_substitution_kernel",
+    "cholesky",
+    "cholesky_kernel",
+    "forward_substitution_kernel",
+    "lu_factor",
+    "lu_factor_kernel",
+    "lu_solve",
+    "lu_solve_kernel",
+    "solve_triangular",
+]
 
 
 def lu_factor(A: npt.ArrayLike) -> tuple[np.ndarray, np.ndarray]:
@@ -85,6 +95,81 @@ def lu_solve(
     if not np.all(np.isfinite(b)):
         raise ValueError("b must be finite")
     return lu_solve_kernel(lu, pivots.astype(np.int64), b)
+
+
+def cholesky(A: npt.ArrayLike) -> np.ndarray:
+    """Factor a symmetric positive definite matrix as A = L L^T.
+
+    L is lower triangular with a positive diagonal. Each column of L
+    follows from the earlier ones, at about half the cost of an LU
+    factorization, and no pivoting is needed.
+
+    Parameters
+    ----------
+    A : array_like of shape (n, n)
+        Real symmetric positive definite matrix with n >= 1 and finite
+        entries. Only its lower triangle is used in the factorization.
+
+    Returns
+    -------
+    ndarray of shape (n, n)
+        The lower triangular factor L.
+
+    Raises
+    ------
+    ValueError
+        If `A` has a complex dtype, is not a square 2-D matrix, is empty,
+        contains NaN or infinite entries, or is not symmetric.
+    numpy.linalg.LinAlgError
+        If `A` is not positive definite, which shows up as a pivot that is
+        zero or negative.
+    """
+    A = _check_square(A, "A")
+    if np.max(np.abs(A - A.T)) > 1e-12 * np.max(np.abs(A)):
+        raise ValueError("A must be symmetric")
+    return cholesky_kernel(A)
+
+
+def solve_triangular(
+    T: npt.ArrayLike, b: npt.ArrayLike, lower: bool = False
+) -> np.ndarray:
+    """Solve T x = b for a triangular matrix T by substitution.
+
+    Uses back substitution for an upper triangular matrix, and forward
+    substitution for a lower triangular one. The cost is of order n^2.
+
+    Parameters
+    ----------
+    T : array_like of shape (n, n)
+        Real triangular matrix with n >= 1, finite entries, and a nonzero
+        diagonal. Entries on the other side of the diagonal are ignored.
+    b : array_like of shape (n,)
+        Right-hand side, real and finite.
+    lower : bool, default=False
+        True if `T` is lower triangular, and False if it is upper
+        triangular.
+
+    Returns
+    -------
+    ndarray of shape (n,)
+        The solution x.
+
+    Raises
+    ------
+    ValueError
+        If `T` is not a real, finite, square matrix, or if `b` has a
+        complex dtype, does not have shape (n,), or contains NaN or
+        infinite entries.
+    numpy.linalg.LinAlgError
+        If `T` has a zero on its diagonal.
+    """
+    T = _check_square(T, "T")
+    b = _check_vector(b, T.shape[0])
+    if np.any(np.diag(T) == 0):
+        raise np.linalg.LinAlgError("Matrix is singular")
+    if lower:
+        return forward_substitution_kernel(T, b)
+    return back_substitution_kernel(T, b)
 
 
 @njit
@@ -180,6 +265,98 @@ def lu_solve_kernel(lu, pivots, b):
     return x
 
 
+@njit
+def cholesky_kernel(A):
+    """Compiled Cholesky factorization, without checks.
+
+    Parameters
+    ----------
+    A : ndarray of shape (n, n), dtype float64
+        Symmetric positive definite matrix. Only its lower triangle is
+        read. Not modified.
+
+    Returns
+    -------
+    ndarray of shape (n, n)
+        The lower triangular factor L, with A = L L^T.
+
+    Raises
+    ------
+    numpy.linalg.LinAlgError
+        If a pivot is zero or negative, so that `A` is not positive
+        definite.
+    """
+    n = A.shape[0]
+    L = np.zeros((n, n))
+    for j in range(n):
+        total = A[j, j]
+        for k in range(j):
+            total -= L[j, k] * L[j, k]
+        if total <= 0.0:
+            raise np.linalg.LinAlgError("Matrix is not positive definite")
+        L[j, j] = np.sqrt(total)
+        for i in range(j + 1, n):
+            total = A[i, j]
+            for k in range(j):
+                total -= L[i, k] * L[j, k]
+            L[i, j] = total / L[j, j]
+    return L
+
+
+@njit
+def forward_substitution_kernel(L, b):
+    """Compiled solve of L x = b for lower triangular L, without checks.
+
+    Parameters
+    ----------
+    L : ndarray of shape (n, n), dtype float64
+        Lower triangular matrix with a nonzero diagonal. Entries above the
+        diagonal are ignored.
+    b : ndarray of shape (n,), dtype float64
+        Right-hand side. Not modified.
+
+    Returns
+    -------
+    ndarray of shape (n,)
+        The solution x.
+    """
+    n = L.shape[0]
+    x = np.empty(n)
+    for i in range(n):
+        total = b[i]
+        for j in range(i):
+            total -= L[i, j] * x[j]
+        x[i] = total / L[i, i]
+    return x
+
+
+@njit
+def back_substitution_kernel(U, b):
+    """Compiled solve of U x = b for upper triangular U, without checks.
+
+    Parameters
+    ----------
+    U : ndarray of shape (n, n), dtype float64
+        Upper triangular matrix with a nonzero diagonal. Entries below the
+        diagonal are ignored.
+    b : ndarray of shape (n,), dtype float64
+        Right-hand side. Not modified.
+
+    Returns
+    -------
+    ndarray of shape (n,)
+        The solution x.
+    """
+    n = U.shape[0]
+    x = np.empty(n)
+    for i in range(n - 1, -1, -1):
+        total = b[i]
+        for j in range(i + 1, n):
+            total -= U[i, j] * x[j]
+        x[i] = total / U[i, i]
+    return x
+
+
 def _check_square(A: npt.ArrayLike, name: str) -> np.ndarray:
     """Return a float64 copy of A, after checking that it is square.
 
@@ -211,3 +388,34 @@ def _check_square(A: npt.ArrayLike, name: str) -> np.ndarray:
     if not np.all(np.isfinite(A)):
         raise ValueError(f"{name} must be finite")
     return A
+
+
+def _check_vector(b: npt.ArrayLike, n: int) -> np.ndarray:
+    """Return a float64 copy of b, after checking that it has length n.
+
+    Parameters
+    ----------
+    b : array_like
+        Right-hand side to check.
+    n : int
+        Required length.
+
+    Returns
+    -------
+    ndarray of shape (n,)
+        A new array.
+
+    Raises
+    ------
+    ValueError
+        If `b` has a complex dtype, does not have shape (n,), or contains
+        NaN or infinite entries.
+    """
+    if np.iscomplexobj(b):
+        raise ValueError("Complex input not allowed")
+    b = np.array(b, dtype=np.float64)
+    if b.shape != (n,):
+        raise ValueError(f"b must have shape ({n},)")
+    if not np.all(np.isfinite(b)):
+        raise ValueError("b must be finite")
+    return b

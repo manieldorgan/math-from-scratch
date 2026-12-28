@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy import linalg
 
-from numerics.linalg import lu_factor, lu_solve
+from numerics.linalg import cholesky, lu_factor, lu_solve, solve_triangular
 
 
 @pytest.fixture
@@ -109,6 +109,94 @@ def test_factorization_matches_scipy(system):
     expected_lu, expected_pivots = linalg.lu_factor(A)
     assert lu == pytest.approx(expected_lu, rel=1e-10, abs=1e-12)
     assert np.array_equal(pivots, expected_pivots)
+
+
+# ---------- Cholesky factorization and triangular solves ----------
+
+
+@pytest.fixture
+def positive_definite():
+    B = np.random.default_rng(0).standard_normal((6, 6))
+    return B @ B.T + np.eye(6)
+
+
+# For [[4, 2], [2, 5]]: the first column is (2, 1), and the last entry is
+# sqrt(5 - 1) = 2
+def test_cholesky_known_value():
+    L = cholesky([[4.0, 2.0], [2.0, 5.0]])
+    assert L == pytest.approx(np.array([[2.0, 0.0], [1.0, 2.0]]))
+
+
+def test_cholesky_properties(positive_definite):
+    L = cholesky(positive_definite)
+    assert L @ L.T == pytest.approx(positive_definite, abs=1e-12)
+    assert np.all(np.triu(L, 1) == 0)
+    assert np.all(np.diag(L) > 0)
+
+
+def test_cholesky_matches_numpy(positive_definite):
+    assert cholesky(positive_definite) == pytest.approx(
+        np.linalg.cholesky(positive_definite), rel=1e-10, abs=1e-12
+    )
+
+
+def test_cholesky_input_not_modified(positive_definite):
+    original = positive_definite.copy()
+    cholesky(positive_definite)
+    assert np.array_equal(positive_definite, original)
+
+
+@pytest.mark.parametrize(
+    "matrix",
+    [[[1.0, 2.0], [2.0, 1.0]], np.zeros((2, 2)), [[-1.0]]],
+    ids=["indefinite", "zero", "negative"],
+)
+def test_cholesky_not_positive_definite_raises(matrix):
+    with pytest.raises(np.linalg.LinAlgError, match="positive definite"):
+        cholesky(matrix)
+
+
+def test_cholesky_not_symmetric_raises():
+    with pytest.raises(ValueError, match="symmetric"):
+        cholesky([[2.0, 1.0], [0.0, 2.0]])
+
+
+# Lower: 2 x0 = 4, and x0 + 2 x1 = 5. Upper: 2 x1 = 4, and 2 x0 + x1 = 5.
+def test_solve_triangular_known_values():
+    lower = solve_triangular([[2.0, 0.0], [1.0, 2.0]], [4.0, 5.0], lower=True)
+    upper = solve_triangular([[2.0, 1.0], [0.0, 2.0]], [5.0, 4.0])
+    assert lower == pytest.approx(np.array([2.0, 1.5]))
+    assert upper == pytest.approx(np.array([1.5, 2.0]))
+
+
+# Entries on the other side of the diagonal are ignored
+def test_solve_triangular_ignores_other_triangle(system):
+    A, b = system
+    upper = solve_triangular(A, b)
+    lower = solve_triangular(A, b, lower=True)
+    assert upper == pytest.approx(solve_triangular(np.triu(A), b), rel=1e-12)
+    assert lower == pytest.approx(
+        solve_triangular(np.tril(A), b, lower=True), rel=1e-12
+    )
+
+
+@pytest.mark.parametrize("lower", [False, True], ids=["upper", "lower"])
+def test_solve_triangular_matches_scipy(system, lower):
+    A, b = system
+    expected = linalg.solve_triangular(A, b, lower=lower)
+    assert solve_triangular(A, b, lower=lower) == pytest.approx(
+        expected, rel=1e-10, abs=1e-12
+    )
+
+
+def test_solve_triangular_zero_diagonal_raises():
+    with pytest.raises(np.linalg.LinAlgError, match="singular"):
+        solve_triangular([[1.0, 2.0], [0.0, 0.0]], [1.0, 2.0])
+
+
+def test_solve_triangular_wrong_length_raises():
+    with pytest.raises(ValueError, match="b must have"):
+        solve_triangular(np.eye(2), [1.0, 2.0, 3.0])
 
 
 # ---------- Bad input and failures ----------
