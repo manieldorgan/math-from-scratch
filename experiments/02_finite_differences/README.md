@@ -1,6 +1,6 @@
 # Finite Differences and the Best Step Size in n Dimensions
 **Author:** Daniel Morgan<br>
-**Code:** [`differentiation.py`](../../src/numerics/differentiation.py), [`experiment.py`](experiment.py)
+**Code:** [`differentiation.py`](../../src/numerics/calc/differentiation.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py)
 
 ---
 ## 1. Summary

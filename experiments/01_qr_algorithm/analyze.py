@@ -77,7 +77,7 @@ def main() -> None:
         )
         df.index.name = "Convergence data"
         report("\n----- Step counts -----")
-        report(df)
+        report(df.to_string())
         report("\n----- Step counts, as a markdown table -----")
         report(df.to_markdown())
 

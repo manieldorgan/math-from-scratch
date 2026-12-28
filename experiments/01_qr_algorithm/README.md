@@ -2,7 +2,7 @@
 **Author:** Daniel Morgan<br>
 **Course:** PIC16A<br>
 **Quarter:** Fall 2026<br>
-**Code:** [`eigenstuff.py`](../../src/numerics/linalg/eigenstuff.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py)
+**Code:** [`eigenstuff.py`](../../src/numerics/linalg/eigenstuff.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py), [`matrices.py`](../../src/numerics/linalg/matrices.py)
 
 ---
 ## 1. Summary

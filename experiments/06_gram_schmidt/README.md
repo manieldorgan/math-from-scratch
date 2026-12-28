@@ -1,6 +1,6 @@
 # Gram–Schmidt Orthogonalization and Loss of Orthogonality
 **Author:** Daniel Morgan<br>
-**Code:** [`gram_schmidt.py`](../../src/numerics/linalg/gram_schmidt.py), [`experiment.py`](experiment.py)
+**Code:** [`gram_schmidt.py`](../../src/numerics/linalg/gram_schmidt.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py), [`matrices.py`](../../src/numerics/linalg/matrices.py)
 
 ---
 ## 1. Summary

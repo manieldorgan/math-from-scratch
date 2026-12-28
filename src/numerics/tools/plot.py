@@ -1,16 +1,24 @@
 """General plotting helper functions."""
 
+import numpy as np
+import numpy.typing as npt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib.legend import Legend
 
-__all__ = ["method_label", "outside_legend"]
-
-# Display name for every method name used in the package
+# Display name for every method name whose default form reads badly
 _LABELS = {
     "unshifted": "Unshifted",
     "shifted": "Shifted",
     "shifted_deflation": "Shifted with deflation",
+    "forward_euler": "Forward Euler",
+    "heun": "Heun",
+    "rk4": "Runge-Kutta 4",
+    "backward_euler": "Backward Euler",
+    "crank_nicolson": "Crank-Nicolson",
+    "normal": "Normal equations",
+    "qr": "QR (Gram-Schmidt)",
+    "numpy": "NumPy (Householder QR)",
 }
 
 
@@ -68,3 +76,23 @@ def outside_legend(fig: Figure, ax: Axes | None = None) -> Legend:
     if not handles:
         raise ValueError("The panel has no labeled lines")
     return fig.legend(handles, labels, loc="outside right center")
+
+
+def nonzero_abs(values: npt.ArrayLike) -> np.ndarray:
+    """Return absolute values with exact zeros replaced by NaN.
+
+    A logarithmic axis can't show zero, and Matplotlib skips NaN, so this
+    leaves a gap in the curve where a value is exactly zero.
+
+    Parameters
+    ----------
+    values : array_like
+        Values to plot, of any shape.
+
+    Returns
+    -------
+    ndarray
+        The absolute values, as float64, with NaN where the value was zero.
+    """
+    magnitudes = np.abs(np.array(values, dtype=np.float64))
+    return np.where(magnitudes == 0, np.nan, magnitudes)

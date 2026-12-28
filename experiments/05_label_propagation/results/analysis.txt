@@ -1,0 +1,90 @@
+Nodes: 400, unlabeled: 390, edges: 2429
+Smallest eigenvalue of D^-1 L_UU: 1.467337e-03
+Largest eigenvalue of D^-1 L_UU: 1.356513
+
+Label propagation against forward Euler with h = 1, after 50 steps (should be about 0): 7.77e-16
+Largest slope at the harmonic solution (should be about 0): 5.45e-16
+
+----- Forward Euler -----
+      h       rate  predicted    steps  predicted
+   0.25   0.999633   0.999633  > 20000      37651
+    0.5   0.999266   0.999266    18918      18822
+      1   0.998533   0.998533     9456       9408
+      2        nan   1.713025 unstable   unstable
+      4        nan   4.426051 unstable   unstable
+     16        nan  20.704204 unstable   unstable
+     64        nan  85.816815 unstable   unstable
+    256        nan 346.267261 unstable   unstable
+   1024        nan 1388.069043 unstable   unstable
+   4096        nan 5555.276171 unstable   unstable
+
+----- Heun -----
+      h       rate  predicted    steps  predicted
+   0.25   0.999633   0.999633  > 20000      37657
+    0.5   0.999267   0.999267    18925      18829
+      1   0.998534   0.998534     9463       9415
+      2        nan   1.967228 unstable   unstable
+      4        nan  10.294963 unstable   unstable
+     16        nan 214.832027 unstable   unstable
+     64        nan 3682.762883 unstable   unstable
+    256        nan 59951.007908 unstable   unstable
+   1024        nan 963368.333662 unstable   unstable
+   4096        nan 15430547.167101 unstable   unstable
+
+----- Runge-Kutta 4 -----
+      h       rate  predicted    steps  predicted
+   0.25   0.999633   0.999633  > 20000      37657
+    0.5   0.999267   0.999267    18925      18829
+      1   0.998534   0.998534     9463       9415
+      2   0.997070   0.997070     4732       4708
+      4        nan  19.787350 unstable   unstable
+     16        nan 7757.009269 unstable   unstable
+     64        nan 2261656.223961 unstable   unstable
+    256        nan 599040426.618158 unstable   unstable
+   1024        nan 154680078377.308411 unstable   unstable
+   4096        nan 39683636121020.757812 unstable   unstable
+
+----- Backward Euler -----
+      h       rate  predicted    steps  predicted
+   0.25   0.999633   0.999633  > 20000      37664
+    0.5   0.999267   0.999267    18930      18836
+      1   0.998535   0.998535     9470       9422
+      2   0.997074   0.997074     4739       4715
+      4   0.994165   0.994165     2373       2361
+     16   0.977061   0.977061      599        596
+     64   0.914152   0.914152      155        154
+    256   0.726935   0.726935       44         44
+   1024   0.399592   0.399592       16         16
+   4096   0.142649   0.142649        8          8
+
+----- Crank-Nicolson -----
+      h       rate  predicted    steps  predicted
+   0.25   0.999633   0.999633  > 20000      37657
+    0.5   0.999267   0.999267    18924      18829
+      1   0.998534   0.998534     9462       9415
+      2   0.997070   0.997070     4732       4708
+      4   0.994148   0.994148     2366       2354
+     16   0.976795   0.976795      592        589
+     64   0.951110   0.954963      219        300
+    256   0.987552   0.988547      876       1200
+   1024   0.996873   0.997125     3501       4798
+   4096   0.999217   0.999280    14003      19189
+
+Predicted best step size, forward Euler, 2 / (mu_min + mu_max): 1.4728
+Predicted best step size, Crank-Nicolson, 2 / sqrt(mu_min mu_max): 44.83
+
+----- Fewest steps to the tolerance, over the step sizes tried -----
+Forward Euler     9456 steps at h = 1, 9456 evaluations of the right-hand side
+Heun              9463 steps at h = 1, 18926 evaluations of the right-hand side
+Runge-Kutta 4     4732 steps at h = 2, 18928 evaluations of the right-hand side
+Backward Euler       8 steps at h = 4096
+Crank-Nicolson     219 steps at h = 64
+
+----- Accuracy of the harmonic solution, 20 trials -----
+labels per class     mean  std. error      min
+               1   0.9403      0.0133   0.8317
+               2   0.9780      0.0107   0.8308
+               5   1.0000      0.0000   1.0000
+              10   1.0000      0.0000   1.0000
+              20   1.0000      0.0000   1.0000
+              50   1.0000      0.0000   1.0000

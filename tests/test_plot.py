@@ -1,11 +1,14 @@
 import matplotlib
+import matplotlib.pyplot as plt
+import numpy as np
+import pytest
+
+from numerics.tools.plot import method_label, nonzero_abs, outside_legend
 
 matplotlib.use("Agg")  # draw without opening a window
 
-import matplotlib.pyplot as plt
-import pytest
 
-from numerics.tools.plot import method_label, outside_legend
+# ----- method_label() -----
 
 
 def test_method_label_known_value():
@@ -14,6 +17,14 @@ def test_method_label_known_value():
 
 def test_method_label_fallback():
     assert method_label("some_new_method") == "Some new method"
+
+
+def test_method_label_registered_names():
+    assert method_label("rk4") == "Runge-Kutta 4"
+    assert method_label("normal") == "Normal equations"
+
+
+# ----- outside_legend() -----
 
 
 def test_outside_legend_uses_first_panel():
@@ -49,3 +60,11 @@ def test_outside_legend_without_panels_raises():
     with pytest.raises(ValueError, match="no panels"):
         outside_legend(fig)
     plt.close(fig)
+
+
+# ----- nonzero_abs() -----
+def test_nonzero_abs():
+    result = nonzero_abs([-2.0, 0.0, 3.0])
+    assert result[0] == 2.0
+    assert np.isnan(result[1])
+    assert result[2] == 3.0

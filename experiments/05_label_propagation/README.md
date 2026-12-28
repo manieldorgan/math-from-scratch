@@ -1,6 +1,6 @@
 # Label Propagation as Time Stepping on a Graph
 **Author:** Daniel Morgan<br>
-**Code:** [`graphs.py`](../../src/numerics/graphs.py), [`ode.py`](../../src/numerics/integration/ode.py), [`experiment.py`](experiment.py)
+**Code:** [`graphs.py`](../../src/numerics/graphs.py), [`ode.py`](../../src/numerics/calc/ode.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py)
 
 ---
 ## 1. Summary

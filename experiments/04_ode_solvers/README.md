@@ -1,6 +1,6 @@
 # Fixed-Step ODE Solvers and Stiffness on a Graph
 **Author:** Daniel Morgan<br>
-**Code:** [`ode.py`](../../src/numerics/integration/ode.py), [`experiment.py`](experiment.py)
+**Code:** [`ode.py`](../../src/numerics/calc/ode.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py)
 
 ---
 ## 1. Summary
@@ -148,7 +148,7 @@ Below the limit, the energy error stays inside the bound and the modified energy
 
 ## 5. Limitations
 - The step size is fixed. Adaptive step size control and multistep methods are not implemented.
-- Each Newton update builds a dense Jacobian from $2d$ evaluations of the right-hand side and solves a dense system, a cost of order $d^3$ for $d$ equations. This is not practical for large graphs, and a Jacobian supplied by the caller is not supported.
+- By default, each Newton update builds a dense Jacobian from $2d$ evaluations of the right-hand side and solves a dense system, a cost of order $d^3$ for $d$ equations. A constant Jacobian can be supplied instead, as [entry 05](../05_label_propagation/README.md) does, but it is still stored and factored as a dense matrix, which is not practical for large graphs.
 - We compare methods in steps and did not measure running time. An implicit step costs far more than an explicit one, so fewer steps does not by itself mean less work.
 - The experiment uses one graph, one initial state, and a linear problem. Nonlinear problems appear only in the unit tests.
 - Runge–Kutta 4's order could not be fitted here, because its errors are near the rounding level as soon as it is stable.

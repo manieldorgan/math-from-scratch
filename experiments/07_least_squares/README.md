@@ -1,6 +1,6 @@
 # Least Squares: Normal Equations Against QR
 **Author:** Daniel Morgan<br>
-**Code:** [`least_squares.py`](../../src/numerics/linalg/least_squares.py), [`linear_systems.py`](../../src/numerics/linalg/linear_systems.py), [`experiment.py`](experiment.py)
+**Code:** [`least_squares.py`](../../src/numerics/linalg/least_squares.py), [`linear_systems.py`](../../src/numerics/linalg/linear_systems.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py), [`matrices.py`](../../src/numerics/linalg/matrices.py)
 
 ---
 ## 1. Summary

@@ -1,6 +1,6 @@
 # Quadrature Rules and When Higher Order Helps
 **Author:** Daniel Morgan<br>
-**Code:** [`quadrature.py`](../../src/numerics/integration/quadrature.py), [`experiment.py`](experiment.py)
+**Code:** [`quadrature.py`](../../src/numerics/calc/quadrature.py), [`run.py`](run.py), [`analyze.py`](analyze.py), [`make_figures.py`](make_figures.py)
 
 ---
 ## 1. Summary

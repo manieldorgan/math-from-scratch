@@ -242,6 +242,44 @@ def velocity_verlet(
     return t, x, v
 
 
+def amplification(method: str, z: npt.ArrayLike) -> np.ndarray:
+    """Return the per-step factor of a method for y' = -lambda y.
+
+    One step of size h multiplies the solution by this factor, where
+    z = h * lambda. The method is stable where the factor is at most 1 in
+    absolute value.
+
+    Parameters
+    ----------
+    method : str
+        One of the methods in `ODE_METHODS`.
+    z : array_like
+        Step size times decay rate, of any shape.
+
+    Returns
+    -------
+    ndarray
+        The factor for each entry of `z`.
+
+    Raises
+    ------
+    ValueError
+        If `method` is invalid.
+    """
+    if method not in ODE_METHODS:
+        raise ValueError(f"{method} is not a valid ODE method")
+    z = np.asarray(z, dtype=np.float64)
+    if method == "forward_euler":
+        return 1 - z
+    if method == "heun":
+        return 1 - z + z**2 / 2
+    if method == "rk4":
+        return 1 - z + z**2 / 2 - z**3 / 6 + z**4 / 24
+    if method == "backward_euler":
+        return 1 / (1 + z)
+    return (1 - z / 2) / (1 + z / 2)
+
+
 @njit
 def _explicit_kernel(f, t, h, y0, args, code):
     """Run every step of an explicit method.

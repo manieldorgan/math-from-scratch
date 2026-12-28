@@ -1,0 +1,39 @@
+Dot product of columns 2 and 3 of Q on the Lauchli matrix:
+  Classical         (should be 0.5): 5.000e-01
+  Modified          (should be 0): 1.030e-16
+  Reorthogonalized  (should be 0): -3.707e-17
+
+----- Median loss of orthogonality, 10 matrices -----
+ condition              Classical               Modified       Reorthogonalized NumPy (Householder QR)
+     1e+00              7.016e-16              6.342e-16              6.130e-16              1.586e-15
+     1e+01              3.838e-15              2.254e-15              1.076e-15              1.625e-15
+     1e+02              1.762e-13              1.197e-14              1.010e-15              1.294e-15
+     1e+03              1.611e-11              1.011e-13              1.043e-15              1.545e-15
+     1e+04              1.939e-09              8.089e-13              1.178e-15              1.396e-15
+     1e+05              4.956e-07              8.143e-12              1.138e-15              1.380e-15
+     1e+06              3.495e-05              6.234e-11              1.069e-15              1.531e-15
+     1e+07              8.756e-03              5.789e-10              1.003e-15              1.448e-15
+     1e+08              1.709e+00              7.245e-09              1.009e-15              1.416e-15
+     1e+09              6.364e+00              6.907e-08              1.001e-15              1.516e-15
+     1e+10              1.227e+01              5.311e-07              1.032e-15              1.446e-15
+     1e+11              1.463e+01              4.648e-06              1.017e-15              1.470e-15
+     1e+12              1.718e+01              4.627e-05              1.140e-15              1.412e-15
+     1e+13              1.827e+01              5.926e-04              1.018e-15              1.491e-15
+     1e+14              2.227e+01              4.338e-03              1.018e-15              1.546e-15
+     1e+15              2.129e+01              4.041e-02              1.135e-15              1.496e-15
+
+----- Fitted slope against the condition number -----
+Classical              2.140 measured, 2 predicted
+Modified               0.973 measured, 1 predicted
+Reorthogonalized       largest median loss: 1.178e-15
+NumPy (Householder QR) largest median loss: 1.625e-15
+
+----- Loss over its predicted scale, at condition 1e+04 -----
+Classical, loss / (condition^2 * eps): 0.087
+Modified, loss / (condition * eps): 0.364
+
+----- Largest residual, 2-norm of A - Q R -----
+Classical              4.077e-16
+Modified               4.210e-16
+Reorthogonalized       5.664e-16
+NumPy (Householder QR) 1.330e-15

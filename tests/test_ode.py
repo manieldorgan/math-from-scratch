@@ -7,6 +7,7 @@ from scipy import integrate
 
 from numerics.calc.ode import (
     ODE_METHODS,
+    amplification,
     solve_ode,
     velocity_verlet,
 )
@@ -393,6 +394,20 @@ def test_invalid_jacobian_raises(jacobian, message):
         solve_ode(
             growth, (0, 1), 1.0, 4, method="backward_euler", jacobian=jacobian
         )
+
+
+# ----- amplification -----
+
+
+# One step on y' = -3 y with h = 0.1 must multiply y by the factor at z = 0.3
+def test_amplification_matches_one_step(method):
+    _, y = solve(decay, (0, 0.1), 1.0, 1, method, args=(3.0,))
+    assert y[-1] == pytest.approx(float(amplification(method, 0.3)), rel=1e-9)
+
+
+def test_amplification_invalid_method_raises():
+    with pytest.raises(ValueError, match="not a valid"):
+        amplification("leapfrog", 0.3)
 
 
 # ---------- Bad input and failures ----------
