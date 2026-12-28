@@ -4,7 +4,7 @@
 
 ---
 ## 1. Summary
-*Label propagation* spreads a few known labels over a graph by repeated averaging. Here we treat it as a time-stepping method for an ordinary differential equation, and ask how fast the solvers of [entry 04](../04_ode_solvers/writeup.md) reach its steady state.
+*Label propagation* spreads a few known labels over a graph by repeated averaging. Here we treat it as a time-stepping method for an ordinary differential equation, and ask how fast the solvers of [entry 04](../04_ode_solvers/README.md) reach its steady state.
 
 On a 10-nearest-neighbor graph of 400 two-moons points with 5 labels per class, the classic iteration is forward Euler with step size $1$, and it needs $9,456$ steps to come within $10^{-6}$ of the steady state. No explicit method does better per evaluation of the right-hand side. Backward Euler needs $8$ steps at step size $4096$. Crank–Nicolson is best near step size $64$, with $219$ steps, and gets worse beyond it, reaching $14,003$ steps at $4096$. The measured error factor per step matches the prediction to six digits in every stable run except Crank–Nicolson at large steps, where the prediction is an overestimate. The steady state classifies every unlabeled point correctly in all 20 trials with 5 or more labels per class.
 

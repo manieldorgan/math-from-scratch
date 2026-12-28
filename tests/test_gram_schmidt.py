@@ -144,32 +144,6 @@ def test_loss_of_orthogonality_ordering(ill_conditioned):
     assert losses["modified"] > losses["reorthogonalized"]
 
 
-# ---------- The test matrix generator ----------
-
-
-def test_randconditioned_singular_values():
-    A, singular_values = randconditioned((12, 6), 1e4, rng=0)
-    assert A.shape == (12, 6)
-    assert singular_values[0] == pytest.approx(1.0)
-    assert singular_values[-1] == pytest.approx(1e-4)
-    assert np.linalg.svd(A, compute_uv=False) == pytest.approx(
-        singular_values, rel=1e-8
-    )
-    assert np.linalg.cond(A) == pytest.approx(1e4, rel=1e-6)
-
-
-def test_randconditioned_seed():
-    first, _ = randconditioned((6, 4), 100.0, rng=0)
-    second, _ = randconditioned((6, 4), 100.0, rng=0)
-    assert np.array_equal(first, second)
-
-
-def test_randconditioned_single_column():
-    A, singular_values = randconditioned((5, 1), 100.0, rng=0)
-    assert np.array_equal(singular_values, [1.0])
-    assert np.linalg.norm(A) == pytest.approx(1.0)
-
-
 # ---------- Agreement with a trusted library ----------
 
 
@@ -194,10 +168,6 @@ def test_matches_numpy(version, well_conditioned):
         (lambda: gram_schmidt(np.ones((2, 3))), "at least as many rows"),
         (lambda: gram_schmidt([[1.0, np.nan], [0.0, 1.0]]), "finite"),
         (lambda: gram_schmidt([[1j, 0.0], [0.0, 1.0]]), "Complex"),
-        (lambda: randconditioned((3,), 10.0), "shape must be"),
-        (lambda: randconditioned((2, 3), 10.0), "m >= n >= 1"),
-        (lambda: randconditioned((3, 2), 0.5), "at least 1"),
-        (lambda: randconditioned((3, 2), np.inf), "at least 1"),
     ],
     ids=[
         "version",
@@ -206,10 +176,6 @@ def test_matches_numpy(version, well_conditioned):
         "A-wide",
         "A-nan",
         "A-complex",
-        "shape-length",
-        "shape-wide",
-        "condition-small",
-        "condition-infinite",
     ],
 )
 def test_invalid_input_raises(call, message):

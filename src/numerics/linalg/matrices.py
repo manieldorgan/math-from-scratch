@@ -8,12 +8,12 @@ import numpy.typing as npt
 
 # TODO: make it so this takes the eigenvalue range and sampling type as additional kwargs
 def randiagonalizable(
-    shape: tuple[int, int], rng: np.random.Generator = None
+    shape: tuple[int, int], rng: np.random.Generator | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
     """Generate real eigenvalues and form a random diagonalizable matrix from them.
 
     Builds P D P^{-1}, where P has standard normal entries (resampled until
-    its condition number is at most 1000, so the eigenvectors are not nearly
+    its condition number is below 1000, so the eigenvectors are not nearly
     dependent) and D is diagonal with eigenvalues drawn uniformly from
     [1, 10).
 
@@ -21,8 +21,8 @@ def randiagonalizable(
     ----------
     shape : tuple of int
         Shape of the matrix; must be square, (m, m).
-    rng : numpy.random.Generator
-        Random generator used for P and the eigenvalues.
+    rng : numpy.random.Generator, optional
+        Random generator or seed, used for P and the eigenvalues.
 
     Returns
     -------
@@ -30,58 +30,87 @@ def randiagonalizable(
         The diagonalizable matrix P D P^{-1}.
     eigenvalues : ndarray of shape (m,)
         Its eigenvalues, in the order they appear in D.
+
+    Raises
+    ------
+    ValueError
+        If `shape` is not two equal, positive integers.
     """
+
+    if len(shape) != 2 or shape[0] != shape[1] or shape[0] < 1:
+        raise ValueError("shape must be square, (m, m), with m >= 1")
+
     rng = np.random.default_rng(rng)
-
     eigenrange = (1, 10)
-    good_cond = False
 
-    while not good_cond:
-        P = rng.standard_normal(size=shape)
-        cond = np.linalg.cond(P)
-
-        if cond < 1000:
-            good_cond = True
-
+    P = _random_good_condition(shape[0], rng)
     eigs = rng.uniform(eigenrange[0], eigenrange[1], size=(shape[0],))
-    D = np.diag(eigs)
-    return P @ D @ np.linalg.inv(P), eigs
+    return P @ np.diag(eigs) @ np.linalg.inv(P), eigs
 
 
 # TODO: make it so this takes sampling type as an additional kwarg
 def randiagonalizable_from_eigs(
-    eigs: npt.ArrayLike, rng: np.random.Generator
+    eigs: npt.ArrayLike, rng: np.random.Generator | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Form a random diagonalizable matrix from a list of real eigenvalues.
+    """Form a random diagonalizable matrix with chosen real eigenvalues.
 
     Builds P D P^{-1}, where P has standard normal entries (resampled until
-    its condition number is at most 1000, so the eigenvectors are not nearly
-    dependent) and D is diagonal with eigenvalues from eigs.
+    its condition number is below 1000, so the eigenvectors are not nearly
+    dependent) and D is diagonal with the given eigenvalues.
 
     Parameters
     ----------
-    eigs : 1D ArrayLike of length m
-        The eigenvalues of the diagonal matrix D.
-    rng : numpy.random.Generator
-        Random generator used for P and the eigenvalues.
+    eigs : array_like of shape (m,)
+        The eigenvalues, real and finite, with m >= 1.
+    rng : numpy.random.Generator, optional
+        Random generator or seed, used for P.
 
     Returns
     -------
     A : ndarray of shape (m, m)
         The diagonalizable matrix P D P^{-1}.
     eigenvalues : ndarray of shape (m,)
-        Its eigenvalues, in the order they appear in D.
+        A float64 copy of `eigs`, in the order they appear in D.
+
+    Raises
+    ------
+    ValueError
+        If `eigs` has a complex dtype, is not 1-D, is empty, or contains
+        NaN or infinite entries.
     """
-    good_cond = False
+    if np.iscomplexobj(eigs):
+        raise ValueError("Complex eigenvalues not allowed")
+    eigs = np.array(eigs, dtype=np.float64)
+    if eigs.ndim != 1 or eigs.size == 0:
+        raise ValueError("eigs must be a non-empty 1-D array")
+    if not np.all(np.isfinite(eigs)):
+        raise ValueError("eigs must be finite")
+    rng = np.random.default_rng(rng)
 
-    while not good_cond:
-        P = rng.standard_normal(size=(len(eigs), len(eigs)))
-        cond = np.linalg.cond(P)
-
-        if cond < 1000:
-            good_cond = True
-
+    P = _random_good_condition(eigs.size, rng)
     return P @ np.diag(eigs) @ np.linalg.inv(P), eigs
+
+
+def _random_good_condition(m: int, rng: np.random.Generator) -> np.ndarray:
+    """Return a random m x m matrix whose condition number is below 1000.
+
+    Parameters
+    ----------
+    m : int
+        Size of the matrix.
+    rng : numpy.random.Generator
+        Random generator.
+
+    Returns
+    -------
+    ndarray of shape (m, m)
+        A matrix with standard normal entries, resampled until its
+        condition number is below 1000.
+    """
+    while True:
+        P = rng.standard_normal(size=(m, m))
+        if np.linalg.cond(P) < 1000:
+            return P
 
 
 def randconditioned(

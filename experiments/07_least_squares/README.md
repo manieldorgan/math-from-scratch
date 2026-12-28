@@ -4,7 +4,7 @@
 
 ---
 ## 1. Summary
-A *least squares problem* asks for the $x$ that minimizes $`\lVert Ax-b\rVert`$ when $A$ has more rows than columns. Here we present two ways to solve it, the *normal equations* with a Cholesky factorization and a QR factorization from [entry 06](../06_gram_schmidt/writeup.md), and ask how accurate each is as $A$ becomes ill-conditioned.
+A *least squares problem* asks for the $x$ that minimizes $`\lVert Ax-b\rVert`$ when $A$ has more rows than columns. Here we present two ways to solve it, the *normal equations* with a Cholesky factorization and a QR factorization from [entry 06](../06_gram_schmidt/README.md), and ask how accurate each is as $A$ becomes ill-conditioned.
 
 On random $100\times 20$ matrices with condition number $\kappa$ and a known solution, the error of the normal equations grows like $\kappa^2$ (fitted slope $1.94$): it is $`8.9\times 10^{-2}`$ at $\kappa=10^8$, and from $\kappa=10^{10}$ the Cholesky factorization fails on every matrix. The error of QR grows like $\kappa$ (fitted slope $0.96$), stays within a factor of $2$ of NumPy's Householder QR, and is still $`2.4\times 10^{-3}`$ at $\kappa=10^{15}$. Polynomial fitting shows the same pattern: at degree 10 the normal equations give 2 correct digits and QR gives 9, and from degree 14 the normal equations fail.
 

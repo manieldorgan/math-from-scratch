@@ -1,0 +1,35 @@
+Agreement with np.linalg.eig: 153 of 153 cases
+
+----- Step counts -----
+                                                    Unshifted  Shifted  Shifted with deflation
+Convergence data                                                                              
+Median steps                                              175       71                      10
+Minimum steps                                              30       10                       8
+Maximum steps                                            3057     1168                      16
+Number of matrices that didn't converge in 1000...          0        0                       0
+Step count for representative matrix (index 12)           182       48                      10
+
+----- Step counts, as a markdown table -----
+| Convergence data                                       |   Unshifted |   Shifted |   Shifted with deflation |
+|:-------------------------------------------------------|------------:|----------:|-------------------------:|
+| Median steps                                           |         175 |        71 |                       10 |
+| Minimum steps                                          |          30 |        10 |                        8 |
+| Maximum steps                                          |        3057 |      1168 |                       16 |
+| Number of matrices that didn't converge in 10000 steps |           0 |         0 |                        0 |
+| Step count for representative matrix (index 12)        |         182 |        48 |                       10 |
+
+----- Representative matrix -----
+Eigenvalues: [8.16975264 4.26077155 3.90058052 3.02795598]
+
+----- Unshifted -----
+Predicted convergence rate: 0.9155
+Measured convergence rate: 0.9154
+
+----- Shifted -----
+Shift settles at: 3.028
+Predicted convergence rate: 0.7078
+Measured convergence rate: 0.7078
+
+----- Shifted with deflation -----
+Shifted and shifted+deflation split at step 7
+Final distance with deflation: 2.9e-11

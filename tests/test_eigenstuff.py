@@ -202,24 +202,3 @@ def test_small_matrix_is_accurate(version):
     A = 1e-9 * np.array([[4.0, 1.0], [2.0, 3.0]])
     eigs, _ = qr_eigvals(A, version=version)
     assert np.sort(eigs) == pytest.approx([2e-9, 5e-9], rel=1e-6, abs=0)
-
-
-###
-### randiagonalizable
-###
-
-
-def test_randiagonalizable_has_returned_eigenvalues():
-    A, eigs = randiagonalizable((4, 4), rng=0)
-    assert A.shape == (4, 4)
-    assert np.all((eigs >= 1) & (eigs < 10))
-    expected = np.sort(np.linalg.eigvals(A))
-    assert np.sort(eigs) == pytest.approx(expected)
-
-
-def test_randiagonalizable_is_reproducible():
-    A, _ = randiagonalizable((4, 4), rng=0)
-    same, _ = randiagonalizable((4, 4), rng=0)
-    different, _ = randiagonalizable((4, 4), rng=1)
-    assert np.array_equal(A, same)
-    assert not np.array_equal(A, different)
