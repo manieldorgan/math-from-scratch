@@ -1,17 +1,9 @@
+"""Quadrature rules for definite integrals."""
+
 import operator
 from collections.abc import Callable
 
 import numpy as np
-
-__all__ = [
-    "RIEMANN_RULES",
-    "lebesgue_sum",
-    "riemann_sum",
-    "romberg",
-    "simpson",
-    "tangent_rule",
-    "trapezoid",
-]
 
 RIEMANN_RULES = ["left", "right", "midpoint"]
 

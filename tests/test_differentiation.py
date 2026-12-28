@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from scipy.optimize import approx_fprime
 
-from numerics.differentiation import (
+from numerics.calc.differentiation import (
     FD_METHODS,
     curl,
     derivative,

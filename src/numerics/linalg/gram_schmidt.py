@@ -1,10 +1,8 @@
-import operator
+"""Gram-Schmidt orthogonalization and QR factorization."""
 
 import numpy as np
 import numpy.typing as npt
 from numba import njit
-
-__all__ = ["GS_VERSIONS", "gram_schmidt", "randconditioned"]
 
 GS_VERSIONS = ["classical", "modified", "reorthogonalized"]
 
@@ -73,58 +71,6 @@ def gram_schmidt(
     if not np.all(np.isfinite(A)):
         raise ValueError("A must be finite")
     return _gram_schmidt_kernel(A, _VERSION_CODES[version])
-
-
-def randconditioned(
-    shape: tuple[int, int],
-    condition: float,
-    rng: np.random.Generator | None = None,
-) -> tuple[np.ndarray, np.ndarray]:
-    """Generate a random matrix with a chosen condition number.
-
-    Builds U S V^T, where U and V have orthonormal columns, taken from
-    NumPy QR factorizations of matrices with standard normal entries, and
-    S is diagonal with singular values spaced evenly on a logarithmic
-    scale from 1 down to 1 / condition.
-
-    Parameters
-    ----------
-    shape : tuple of int
-        Shape (m, n) of the matrix, with m >= n >= 1.
-    condition : float
-        Ratio of the largest singular value to the smallest, at least 1 and
-        finite. With n = 1 the only singular value is 1.
-    rng : numpy.random.Generator, optional
-        Random generator or seed.
-
-    Returns
-    -------
-    A : ndarray of shape (m, n)
-        The matrix.
-    singular_values : ndarray of shape (n,)
-        Its singular values, in decreasing order.
-
-    Raises
-    ------
-    ValueError
-        If `shape` is not two integers with m >= n >= 1, or if `condition`
-        is below 1 or not finite.
-    TypeError
-        If an entry of `shape` is not an integer.
-    """
-    if len(shape) != 2:
-        raise ValueError("shape must be (m, n)")
-    m, n = operator.index(shape[0]), operator.index(shape[1])
-    if n < 1 or m < n:
-        raise ValueError("shape must satisfy m >= n >= 1")
-    if not (np.isfinite(condition) and condition >= 1):
-        raise ValueError("condition must be at least 1 and finite")
-    rng = np.random.default_rng(rng)
-
-    U, _ = np.linalg.qr(rng.standard_normal((m, n)))
-    V, _ = np.linalg.qr(rng.standard_normal((n, n)))
-    singular_values = np.logspace(0, -np.log10(condition), n)
-    return (U * singular_values) @ V.T, singular_values
 
 
 @njit

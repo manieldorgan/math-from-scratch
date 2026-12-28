@@ -2,7 +2,12 @@ import numpy as np
 import pytest
 from scipy import linalg
 
-from numerics.linalg import cholesky, lu_factor, lu_solve, solve_triangular
+from numerics.linalg.linear_systems import (
+    cholesky,
+    lu_factor,
+    lu_solve,
+    solve_triangular,
+)
 
 
 @pytest.fixture

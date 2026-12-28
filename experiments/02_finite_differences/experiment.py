@@ -3,7 +3,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from numerics.differentiation import derivative, gradient, second_derivative
+from numerics.calc.differentiation import (
+    derivative,
+    gradient,
+    second_derivative,
+)
 
 RESULTS = Path(__file__).parent / "results"
 

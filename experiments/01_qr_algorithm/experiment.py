@@ -6,11 +6,11 @@ import pandas as pd
 import tabulate  # noqa: F401  (dependency of pandas to_markdown())
 from scipy.stats import rankdata
 
-from numerics.linalg import (
+from numerics.linalg.eigenstuff import (
     QR_VERSIONS,
     qr_eigvals,
-    randiagonalizable,
 )
+from numerics.linalg.matrices import randiagonalizable
 
 RESULTS = Path(__file__).parent / "results"
 

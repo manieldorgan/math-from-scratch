@@ -1,7 +1,11 @@
 import numpy as np
 import pytest
 
-from numerics.linalg import QR_VERSIONS, qr_eigvals, randiagonalizable
+from numerics.linalg.eigenstuff import (
+    QR_VERSIONS,
+    qr_eigvals,
+)
+from numerics.linalg.matrices import randiagonalizable
 
 TOLERANCE = 1e-8  # convergence tolerance passed to qr_eigvals
 

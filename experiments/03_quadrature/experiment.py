@@ -4,7 +4,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from numerics.integration import (
+from numerics.calc.quadrature import (
     riemann_sum,
     romberg,
     simpson,

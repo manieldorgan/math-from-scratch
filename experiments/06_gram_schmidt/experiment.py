@@ -3,7 +3,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from numerics.linalg import GS_VERSIONS, gram_schmidt, randconditioned
+from numerics.linalg.eigenstuff import GS_VERSIONS
+from numerics.linalg.gram_schmidt import gram_schmidt
+from numerics.linalg.matrices import randconditioned
 
 RESULTS = Path(__file__).parent / "results"
 

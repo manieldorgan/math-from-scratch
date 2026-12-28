@@ -1,7 +1,11 @@
 import numpy as np
 import pytest
 
-from numerics.linalg import GS_VERSIONS, gram_schmidt, randconditioned
+from numerics.linalg.gram_schmidt import (
+    GS_VERSIONS,
+    gram_schmidt,
+)
+from numerics.linalg.matrices import randconditioned
 
 # The Lauchli matrix: three nearly parallel columns. The square of DELTA is
 # below the machine epsilon, so 1 + DELTA**2 rounds to 1.

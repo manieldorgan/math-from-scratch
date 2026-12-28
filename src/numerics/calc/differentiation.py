@@ -1,23 +1,11 @@
+"""Finite difference approximations of derivatives."""
+
 import operator
 from collections.abc import Callable
 from functools import partial
 
 import numpy as np
 import numpy.typing as npt
-
-__all__ = [
-    "FD_METHODS",
-    "curl",
-    "derivative",
-    "directional_derivative",
-    "divergence",
-    "gradient",
-    "hessian",
-    "jacobian",
-    "laplacian",
-    "partial_derivative",
-    "second_derivative",
-]
 
 FD_METHODS = ["forward", "backward", "central"]
 

@@ -5,14 +5,12 @@ import pytest
 from numba import njit
 from scipy import integrate
 
-from numerics.integration import (
+from numerics.calc.ode import (
     ODE_METHODS,
-    riemann_sum,
-    simpson,
     solve_ode,
-    trapezoid,
     velocity_verlet,
 )
+from numerics.calc.quadrature import riemann_sum, simpson, trapezoid
 
 ORDERS = {
     "forward_euler": 1,

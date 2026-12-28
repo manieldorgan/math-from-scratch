@@ -1,3 +1,5 @@
+"""Graph construction and label propagation for semi-supervised learning."""
+
 import operator
 
 import numpy as np
@@ -6,16 +8,6 @@ from numba import njit
 from scipy.sparse import csr_array
 from scipy.sparse.csgraph import connected_components
 from scipy.sparse.linalg import spsolve
-
-__all__ = [
-    "graph_laplacian",
-    "harmonic_solution",
-    "knn_graph",
-    "label_flow",
-    "label_flow_system",
-    "label_propagation",
-    "two_moons",
-]
 
 
 def two_moons(

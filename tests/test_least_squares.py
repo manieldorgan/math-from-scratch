@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from numerics.linalg import LS_METHODS, lstsq, polynomial_fit, randconditioned
+from numerics.linalg.least_squares import LS_METHODS, lstsq, polynomial_fit
+from numerics.linalg.matrices import randconditioned
 
 
 # Every test that takes method as an argument runs once per method

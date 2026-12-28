@@ -1,12 +1,12 @@
+"""Root finding algorithms, currently only for operators R."""
+
 import operator
 from collections.abc import Callable
 
 import numpy as np
 import numpy.typing as npt
 
-from .differentiation import derivative
-
-__all__ = ["newton"]
+from .calc.differentiation import derivative
 
 
 def newton(

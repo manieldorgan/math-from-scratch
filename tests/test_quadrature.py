@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy import integrate
 
-from numerics.integration import (
+from numerics.calc.quadrature import (
     RIEMANN_RULES,
     lebesgue_sum,
     riemann_sum,

@@ -3,7 +3,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from numerics.linalg import lstsq, polynomial_fit, randconditioned
+from numerics.linalg.least_squares import lstsq, polynomial_fit
+from numerics.linalg.matrices import randconditioned
 
 RESULTS = Path(__file__).parent / "results"
 

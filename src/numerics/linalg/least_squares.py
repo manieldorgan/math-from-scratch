@@ -1,3 +1,5 @@
+"""Linear least squares and polynomial fitting."""
+
 import operator
 
 import numpy as np
@@ -9,8 +11,6 @@ from numerics.linalg.linear_systems import (
     cholesky_kernel,
     forward_substitution_kernel,
 )
-
-__all__ = ["LS_METHODS", "lstsq", "polynomial_fit"]
 
 LS_METHODS = ["normal", "qr"]
 

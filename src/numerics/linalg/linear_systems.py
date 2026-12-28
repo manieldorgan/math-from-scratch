@@ -1,18 +1,8 @@
+"""Linear solvers."""
+
 import numpy as np
 import numpy.typing as npt
 from numba import njit
-
-__all__ = [
-    "back_substitution_kernel",
-    "cholesky",
-    "cholesky_kernel",
-    "forward_substitution_kernel",
-    "lu_factor",
-    "lu_factor_kernel",
-    "lu_solve",
-    "lu_solve_kernel",
-    "solve_triangular",
-]
 
 
 def lu_factor(A: npt.ArrayLike) -> tuple[np.ndarray, np.ndarray]:

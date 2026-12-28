@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+from numerics.calc.ode import ODE_METHODS, solve_ode
 from numerics.graphs import (
     harmonic_solution,
     knn_graph,
@@ -11,7 +12,6 @@ from numerics.graphs import (
     label_propagation,
     two_moons,
 )
-from numerics.integration import ODE_METHODS, solve_ode
 
 RESULTS = Path(__file__).parent / "results"
 

@@ -3,6 +3,7 @@ import pytest
 from scipy.sparse import csgraph, csr_array
 from scipy.spatial import cKDTree
 
+from numerics.calc.ode import solve_ode
 from numerics.graphs import (
     graph_laplacian,
     harmonic_solution,
@@ -12,7 +13,6 @@ from numerics.graphs import (
     label_propagation,
     two_moons,
 )
-from numerics.integration import solve_ode
 
 
 def path_weights(n):

@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from numba import njit
 
-from numerics.integration import ODE_METHODS, solve_ode, velocity_verlet
+from numerics.calc.ode import ODE_METHODS, solve_ode, velocity_verlet
 from numerics.roots import newton
 
 RESULTS = Path(__file__).parent / "results"

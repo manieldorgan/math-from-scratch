@@ -1,3 +1,5 @@
+"""Fixed-step solvers for ordinary differential equations."""
+
 import operator
 from collections.abc import Callable
 
@@ -7,8 +9,6 @@ from numba import njit
 from numba.extending import is_jitted
 
 from numerics.linalg.linear_systems import lu_factor_kernel, lu_solve_kernel
-
-__all__ = ["ODE_METHODS", "solve_ode", "velocity_verlet"]
 
 ODE_METHODS = [
     "forward_euler",
